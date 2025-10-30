@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CTF Challenge - IT Kafedra</title>
+    <script src="scoring.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            color: #00ff00;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            padding: 40px 0;
+            border-bottom: 2px solid #00ff00;
+            margin-bottom: 40px;
+        }
+        h1 {
+            font-size: 3em;
+            text-shadow: 0 0 10px #00ff00;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #ff0000;
+            font-size: 1.2em;
+            text-shadow: 0 0 5px #ff0000;
+        }
+        .challenges {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+        .challenge-card {
+            background: rgba(0, 255, 0, 0.05);
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            padding: 30px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .challenge-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0 20px #00ff00;
+            background: rgba(0, 255, 0, 0.1);
+        }
+        .challenge-number {
+            font-size: 2em;
+            color: #ff0000;
+            margin-bottom: 15px;
+        }
+        .challenge-title {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+        .challenge-desc {
+            color: #aaffaa;
+            line-height: 1.6;
+        }
+        .status {
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(255, 0, 0, 0.1);
+            border-left: 3px solid #ff0000;
+        }
+        a {
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+        .warning {
+            background: rgba(255, 0, 0, 0.1);
+            border: 2px solid #ff0000;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚠️ CTF CHALLENGE ⚠️</h1>
+            <p class="subtitle">⚡ IT KAFEDRASİ HÜCUM ALTINDADIR! ⚡</p>
+            <div class="warning">
+                <p>⛔ Sistemə icazəsiz giriş aşkarlandı! Bütün məlumatlar şifrələnib!</p>
+                <p>🎯 Missiya: Şifrələri qır və sistemə nəzarəti bərpa et!</p>
+            </div>
+        </header>
+
+        <div class="challenges">
+            <a href="challenge1.html">
+                <div class="challenge-card">
+                    <div class="challenge-number">🔐 LEVEL 1</div>
+                    <div class="challenge-title">Şifrə Dekriptasiyası</div>
+                    <div class="challenge-desc">
+                        📁 Sistemdə iki fayl tapıldı. Məzmunu şifrələnib. Base64 şifrələməsini qır!
+                    </div>
+                    <div class="status">⚡ Status: AKTIV</div>
+                </div>
+            </a>
+
+            <a href="challenge2.html">
+                <div class="challenge-card">
+                    <div class="challenge-number">💻 LEVEL 2</div>
+                    <div class="challenge-title">Komanda İcra Sistemi</div>
+                    <div class="challenge-desc">
+                        🔑 Secret key ilə komanda terminalına giriş. Bayrağı tap və onu götür!
+                    </div>
+                    <div class="status">🔒 Status: KEY TƏLƏBOLUNar</div>
+                </div>
+            </a>
+
+            <a href="challenge3.html">
+                <div class="challenge-card">
+                    <div class="challenge-number">🔐 LEVEL 3</div>
+                    <div class="challenge-title">Autentifikasiya Sistemi</div>
+                    <div class="challenge-desc">
+                        🛡️ OAuth/Auth mexanizmi ilə müdafiə olunub. Avtorizasiya alaraq serveri söndür!
+                    </div>
+                    <div class="status">🔒 Status: AUTH TƏLƏBOLUNar</div>
+                </div>
+            </a>
+
+            <a href="challenge4.html">
+                <div class="challenge-card">
+                    <div class="challenge-number">🔍 LEVEL 4</div>
+                    <div class="challenge-title">Google Dorking</div>
+                    <div class="challenge-desc">
+                        🌐 Google axtarış operatorları ilə gizli məlumatları tap! Advanced search techniques!
+                    </div>
+                    <div class="status">🔒 Status: KİLİDLİ</div>
+                </div>
+            </a>
+
+            <a href="challenge5.html">
+                <div class="challenge-card">
+                    <div class="challenge-number">⚡ LEVEL 5</div>
+                    <div class="challenge-title">Root Shell Access</div>
+                    <div class="challenge-desc">
+                        💀 Root Shell-ə giriş və sistem komandaları ilə bayraq axtarışı!
+                    </div>
+                    <div class="status">🔒 Status: KİLİDLİ</div>
+                </div>
+            </a>
+
+            <a href="challenge6.html">
+                <div class="challenge-card">
+                    <div class="challenge-number">👑 LEVEL 6</div>
+                    <div class="challenge-title">Final Boss</div>
+                    <div class="challenge-desc">
+                        🏆 Bütün açarları topla və final bayrağını götür! Master Admin panelə giriş!
+                    </div>
+                    <div class="status">🔒 Status: KİLİDLİ</div>
+                </div>
+            </a>
+
+            <a href="challenge7.html">
+                <div class="challenge-card">
+                    <div class="challenge-number">💾 LEVEL 7</div>
+                    <div class="challenge-title">File-Based CMD Execution</div>
+                    <div class="challenge-desc">
+                        📁 Şifrələnmiş mətni dekript et, fayla yaz və icra et! File operations master!
+                    </div>
+                    <div class="status">🔒 Status: KİLİDLİ</div>
+                </div>
+            </a>
+
+            <a href="challenge8.html">
+                <div class="challenge-card">
+                    <div class="challenge-number">💉 LEVEL 8</div>
+                    <div class="challenge-title">SQL Injection</div>
+                    <div class="challenge-desc">
+                        💀 Database bypass! SQL sorğusunu manipulyasiya et və gizli məlumatları çıxart!
+                    </div>
+                    <div class="status">🔒 Status: KİLİDLİ</div>
+                </div>
+            </a>
+
+            <a href="challenge9.html">
+                <div class="challenge-card">
+                    <div class="challenge-number">🖼️ LEVEL 9</div>
+                    <div class="challenge-title">Steganography</div>
+                    <div class="challenge-desc">
+                        🎨 Şəkildə gizli mesaj var! LSB analysis ilə hidden data-nı çıxart!
+                    </div>
+                    <div class="status">🔒 Status: KİLİDLİ</div>
+                </div>
+            </a>
+
+            <a href="challenge10.html">
+                <div class="challenge-card">
+                    <div class="challenge-number">🔓 LEVEL 10</div>
+                    <div class="challenge-title">Password Cracking</div>
+                    <div class="challenge-desc">
+                        🔨 Hash-lanmış parolları crack et! Dictionary & brute force attack!
+                    </div>
+                    <div class="status">🔒 Status: KİLİDLİ</div>
+                </div>
+            </a>
+
+            <a href="challenge11.html">
+                <div class="challenge-card">
+                    <div class="challenge-number">📡 LEVEL 11</div>
+                    <div class="challenge-title">Wireless Attack</div>
+                    <div class="challenge-desc">
+                        📶 WiFi hacking! WPA2 handshake capture və crack! Aircrack-ng tools!
+                    </div>
+                    <div class="status">🔒 Status: KİLİDLİ</div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Check if user is logged in
+        const currentUser = localStorage.getItem('ctf_current_user');
+        if (!currentUser) {
+            // Redirect to login
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>

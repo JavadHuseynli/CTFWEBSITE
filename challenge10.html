@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Level 10 - Password Cracking</title>
+    <script src="scoring.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            color: #00ff00;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 2px solid #00ff00;
+            margin-bottom: 30px;
+        }
+        h1 {
+            font-size: 2.5em;
+            text-shadow: 0 0 10px #00ff00;
+            margin-bottom: 10px;
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #00ff00;
+            text-decoration: none;
+            padding: 10px 20px;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        .back-link:hover {
+            background: rgba(0, 255, 0, 0.1);
+            transform: translateX(-5px);
+        }
+        .info-box {
+            background: rgba(0, 255, 255, 0.05);
+            border-left: 4px solid #00ffff;
+            padding: 20px;
+            margin: 20px 0;
+            color: #00ffff;
+        }
+        .hint {
+            background: rgba(255, 255, 0, 0.05);
+            border-left: 4px solid #ffff00;
+            padding: 15px;
+            margin: 15px 0;
+            color: #ffff00;
+        }
+        .hash-container {
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #ff0000;
+            border-radius: 10px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+        .hash-item {
+            background: rgba(255, 0, 0, 0.1);
+            border-left: 4px solid #ff0000;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+        .hash-value {
+            background: #000;
+            color: #ff6666;
+            padding: 15px;
+            border-radius: 5px;
+            font-size: 1.1em;
+            word-wrap: break-word;
+            margin: 10px 0;
+        }
+        .cracking-tools {
+            background: rgba(0, 255, 0, 0.05);
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+        .tool-section {
+            margin: 20px 0;
+            padding: 25px;
+            background: rgba(0, 0, 0, 0.5);
+            border-left: 4px solid #00ffff;
+            border-radius: 5px;
+        }
+        input[type="text"], input[type="password"], textarea {
+            width: 100%;
+            background: #000;
+            color: #00ff00;
+            border: 2px solid #00ff00;
+            border-radius: 5px;
+            padding: 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 1em;
+            margin: 10px 0;
+        }
+        textarea {
+            min-height: 100px;
+        }
+        button {
+            background: rgba(0, 255, 0, 0.1);
+            color: #00ff00;
+            border: 2px solid #00ff00;
+            padding: 12px 30px;
+            font-size: 1.1em;
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s;
+            margin: 10px 5px;
+        }
+        button:hover:not(:disabled) {
+            background: rgba(0, 255, 0, 0.2);
+            box-shadow: 0 0 15px #00ff00;
+        }
+        button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        .result {
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+        .success {
+            background: rgba(0, 255, 0, 0.1);
+            border: 2px solid #00ff00;
+            color: #00ff00;
+        }
+        .error {
+            background: rgba(255, 0, 0, 0.1);
+            border: 2px solid #ff0000;
+            color: #ff0000;
+        }
+        .progress-bar {
+            background: #000;
+            border: 2px solid #00ff00;
+            border-radius: 5px;
+            height: 30px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #00ff00, #ffff00);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            font-weight: bold;
+        }
+        .cracked-passwords {
+            background: rgba(0, 255, 0, 0.1);
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            display: none;
+        }
+        .password-item {
+            padding: 10px;
+            margin: 5px 0;
+            background: rgba(0, 0, 0, 0.5);
+            border-left: 3px solid #ffff00;
+        }
+        .final-section {
+            display: none;
+            background: linear-gradient(135deg, rgba(0, 255, 0, 0.1) 0%, rgba(0, 255, 255, 0.1) 100%);
+            border: 3px solid #00ff00;
+            border-radius: 15px;
+            padding: 40px;
+            margin-top: 40px;
+            text-align: center;
+        }
+        .flag-display {
+            background: #000;
+            color: #ffff00;
+            font-size: 1.8em;
+            padding: 30px;
+            border-radius: 10px;
+            margin: 30px 0;
+            text-shadow: 0 0 10px #ffff00;
+            border: 2px solid #ffff00;
+        }
+        code {
+            background: rgba(0, 255, 255, 0.2);
+            color: #00ffff;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+        .hash-type-badge {
+            background: rgba(255, 0, 0, 0.3);
+            color: #ff6666;
+            padding: 5px 12px;
+            border-radius: 5px;
+            font-size: 0.9em;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-link">← Əsas səhifəyə qayıt</a>
+
+        <header>
+            <h1>🔓 LEVEL 10: PASSWORD CRACKING</h1>
+            <p style="color: #ff0000;">⚡ Hash Breaking & Dictionary Attack! ⚡</p>
+        </header>
+
+        <div class="info-box">
+            📋 <strong>MİSSİYA:</strong> Database-dən çıxarılmış hash-lanmış parollar var!<br>
+            Hash cracking texnikalarından istifadə edərək parolları tap və admin panelə gir!
+        </div>
+
+        <div class="hint">
+            💡 <strong>HASH CRACKING NEDİR?</strong><br>
+            Hash - parolları şifrələyərək saxlamaq üsuludur (MD5, SHA256, bcrypt, və s.).<br>
+            <strong>ADDIMLAR:</strong><br>
+            1️⃣ Hash-ı təhlil et və formatını müəyyən et<br>
+            2️⃣ Manuel olaraq məşhur parolları test et<br>
+            3️⃣ Hash generator ilə test et<br>
+            4️⃣ Bütün hash-ları crack et və bayrağı al
+        </div>
+
+        <div style="background: rgba(0, 255, 255, 0.05); border: 2px solid #00ffff; padding: 20px; margin: 20px 0; border-radius: 10px;">
+            <h3 style="color: #00ffff; margin-bottom: 15px;">📚 COMMON PASSWORDS LIST</h3>
+            <p style="color: #aaffaa; margin-bottom: 15px;">Bu parolları test edin (click = copy):</p>
+            <div style="background: #000; padding: 15px; border-radius: 5px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;">
+                <div style="color: #ffff00; cursor: pointer; padding: 5px;" onclick="copyPassword(this.textContent)">password</div>
+                <div style="color: #ffff00; cursor: pointer; padding: 5px;" onclick="copyPassword(this.textContent)">123456</div>
+                <div style="color: #ffff00; cursor: pointer; padding: 5px;" onclick="copyPassword(this.textContent)">12345678</div>
+                <div style="color: #ffff00; cursor: pointer; padding: 5px;" onclick="copyPassword(this.textContent)">qwerty</div>
+                <div style="color: #ffff00; cursor: pointer; padding: 5px;" onclick="copyPassword(this.textContent)">abc123</div>
+                <div style="color: #ffff00; cursor: pointer; padding: 5px;" onclick="copyPassword(this.textContent)">admin</div>
+                <div style="color: #ffff00; cursor: pointer; padding: 5px;" onclick="copyPassword(this.textContent)">letmein</div>
+                <div style="color: #ffff00; cursor: pointer; padding: 5px;" onclick="copyPassword(this.textContent)">welcome</div>
+            </div>
+            <small style="color: #888; margin-top: 10px; display: block;">💡 Parolları kopyalayıb aşağıdakı hash tester-də sınayın</small>
+        </div>
+
+        <div class="hash-container">
+            <h2 style="color: #ff0000; margin-bottom: 20px;">🔒 HASHED PASSWORDS</h2>
+            <p style="color: #aaffaa; margin-bottom: 20px;">
+                Aşağıdakı hash-lar database-dən əldə edilib. Crack edin!
+            </p>
+
+            <div class="hash-item">
+                <div style="color: #ffff00; margin-bottom: 10px;">
+                    <strong>User: admin</strong>
+                    <span class="hash-type-badge">MD5</span>
+                </div>
+                <div class="hash-value" id="hash1">5f4dcc3b5aa765d61d8327deb882cf99</div>
+                <div id="result1"></div>
+            </div>
+
+            <div class="hash-item">
+                <div style="color: #ffff00; margin-bottom: 10px;">
+                    <strong>User: root</strong>
+                    <span class="hash-type-badge">MD5</span>
+                </div>
+                <div class="hash-value" id="hash2">e10adc3949ba59abbe56e057f20f883e</div>
+                <div id="result2"></div>
+            </div>
+
+            <div class="hash-item">
+                <div style="color: #ffff00; margin-bottom: 10px;">
+                    <strong>User: system_admin</strong>
+                    <span class="hash-type-badge">MD5</span>
+                </div>
+                <div class="hash-value" id="hash3">25d55ad283aa400af464c76d713c07ad</div>
+                <div id="result3"></div>
+            </div>
+        </div>
+
+        <div class="cracking-tools">
+            <h2 style="color: #00ff00; text-align: center; margin-bottom: 30px;">
+                🛠️ HASH CRACKING TOOLS
+            </h2>
+
+            <div class="tool-section">
+                <h3 style="color: #00ffff; margin-bottom: 15px;">🔍 ADDIM 1: Hash Identifier</h3>
+                <p style="color: #aaffaa; margin-bottom: 15px;">
+                    Hash-ın uzunluğuna baxaraq formatını təyin edin
+                </p>
+                <button onclick="identifyHashes()">📊 Identify Hash Format</button>
+                <div id="identify-output"></div>
+            </div>
+
+            <div class="tool-section">
+                <h3 style="color: #00ffff; margin-bottom: 15px;">🛠️ ADDIM 2: MD5 Hash Generator</h3>
+                <p style="color: #aaffaa; margin-bottom: 15px;">
+                    Parol daxil edin və onun MD5 hash-ını alın, sonra database hash-ları ilə müqayisə edin
+                </p>
+                <input type="text" id="password-to-hash" placeholder="Test etmək istədiyiniz parol (məs: password)">
+                <button onclick="generateHash()">🔐 Generate MD5 Hash</button>
+                <div id="hash-gen-output"></div>
+            </div>
+
+            <div class="tool-section">
+                <h3 style="color: #00ffff; margin-bottom: 15px;">🎯 ADDIM 3: Manual Hash Tester</h3>
+                <p style="color: #aaffaa; margin-bottom: 15px;">
+                    Hər hash üçün parol təxmin edin və test edin
+                </p>
+                <div style="margin-bottom: 15px;">
+                    <label style="color: #00ff00; font-size: 0.9em;">Select Hash to Test:</label>
+                    <select id="hash-select" style="width: 100%; background: #000; color: #00ff00; border: 2px solid #00ff00; padding: 10px; margin: 5px 0;">
+                        <option value="hash1">Hash 1 (admin)</option>
+                        <option value="hash2">Hash 2 (root)</option>
+                        <option value="hash3">Hash 3 (system_admin)</option>
+                    </select>
+                </div>
+                <input type="text" id="password-guess" placeholder="Parol təxmininiz...">
+                <button onclick="testSinglePassword()">🔍 Test This Password</button>
+                <div id="test-output"></div>
+            </div>
+
+        </div>
+
+        <div class="cracked-passwords" id="cracked-section">
+            <h2 style="color: #00ff00; text-align: center; margin-bottom: 20px;">
+                ✅ CRACKED PASSWORDS
+            </h2>
+            <div id="cracked-list"></div>
+            <button onclick="claimFlag()" style="font-size: 1.2em; padding: 15px 40px; margin-top: 20px;">
+                🏆 CLAIM FLAG
+            </button>
+        </div>
+
+        <div class="final-section" id="final-section">
+            <h2 style="color: #00ff00; font-size: 2.5em; margin-bottom: 20px;">
+                🎉 TƏBRIKLƏR! 🎉
+            </h2>
+            <p style="color: #00ffff; font-size: 1.3em; line-height: 1.8;">
+                Hash cracking və password recovery texnikalarını mənimsədiniz!<br>
+                Bütün hash-lanmış parolları crack etdiniz!
+            </p>
+
+            <div class="flag-display">
+                🚩 FINAL BAYRAQ!<br>
+                <div style="margin-top: 15px; font-size: 0.9em;">
+                    FLAG{PASSWORD_CRACKING_EXPERT_2024}
+                </div>
+            </div>
+
+            <div style="background: rgba(0, 255, 0, 0.1); border-left: 4px solid #00ff00; padding: 20px; border-radius: 5px; margin: 30px 0; text-align: left;">
+                <div style="color: #ffff00; font-size: 1.2em; margin-bottom: 10px;">
+                    🔑 CRACK MASTER KEY
+                </div>
+                <div style="color: #00ff00; font-size: 1.1em;">
+                    CRACK_MASTER_KEY_1337
+                </div>
+            </div>
+
+            <div class="info-box" style="text-align: left;">
+                <strong>🛡️ PAROL TƏHLÜKƏSİZLİYİ:</strong><br><br>
+                ✅ <strong>Güclü hash alqoritmləri</strong> - bcrypt, scrypt, Argon2 istifadə edin<br>
+                ✅ <strong>Salt istifadəsi</strong> - Hər parol üçün unique salt<br>
+                ✅ <strong>Iterasiya sayı</strong> - Hash hesablama vaxtını artır<br>
+                ✅ <strong>Minimum uzunluq</strong> - Ən azı 12 simvol<br>
+                ✅ <strong>Komplekslik tələbi</strong> - Böyük/kiçik hərf, rəqəm, simvol<br>
+                ✅ <strong>2FA/MFA</strong> - İki faktorlu autentifikasiya
+            </div>
+
+            <div class="info-box" style="text-align: left;">
+                <strong>🔧 HASH CRACKING TOOLS:</strong><br><br>
+                • <code>hashcat</code> - GPU-accelerated password cracker<br>
+                • <code>John the Ripper</code> - Classic password cracker<br>
+                • <code>CrackStation</code> - Online hash lookup<br>
+                • <code>Hydra</code> - Network authentication cracker
+            </div>
+
+            <div style="margin-top: 40px;">
+                <a href="index.html" style="display: inline-block; padding: 15px 40px; background: rgba(0, 255, 0, 0.2); border: 2px solid #00ff00; border-radius: 5px; color: #00ff00; text-decoration: none; font-size: 1.2em;">
+                    🏠 ƏSA SƏHİFƏYƏ QAYIT
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const hashes = {
+            hash1: {
+                hash: '5f4dcc3b5aa765d61d8327deb882cf99',
+                password: 'password',
+                user: 'admin'
+            },
+            hash2: {
+                hash: 'e10adc3949ba59abbe56e057f20f883e',
+                password: '123456',
+                user: 'root'
+            },
+            hash3: {
+                hash: '25d55ad283aa400af464c76d713c07ad',
+                password: '12345678',
+                user: 'system_admin'
+            }
+        };
+
+        const commonPasswords = [
+            'password', '123456', '12345678', 'qwerty', 'abc123',
+            'monkey', '1234567', 'letmein', 'trustno1', 'dragon',
+            'baseball', 'iloveyou', 'master', 'sunshine', 'ashley',
+            'bailey', 'passw0rd', 'shadow', '123123', '654321',
+            'superman', 'qazwsx', 'michael', 'football', 'admin'
+        ];
+
+        let crackedCount = 0;
+        let crackedPasswords = {};
+
+        function md5Hash(str) {
+            return CryptoJS.MD5(str).toString();
+        }
+
+        function copyPassword(pwd) {
+            navigator.clipboard.writeText(pwd.trim()).then(() => {
+                const feedback = document.createElement('div');
+                feedback.style.cssText = `
+                    position: fixed;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    background: rgba(0, 255, 0, 0.95);
+                    color: #000;
+                    padding: 20px 40px;
+                    border-radius: 10px;
+                    font-size: 1.2em;
+                    z-index: 10000;
+                `;
+                feedback.textContent = `✅ "${pwd.trim()}" kopyalandı!`;
+                document.body.appendChild(feedback);
+                setTimeout(() => feedback.remove(), 1000);
+            });
+        }
+
+        function identifyHashes() {
+            const output = document.getElementById('identify-output');
+            output.innerHTML = `
+                <div class="result success" style="margin-top: 15px;">
+                    <strong>📊 HASH ANALİZ NƏTİCƏSİ:</strong><br><br>
+                    <div style="padding: 10px; background: rgba(0,0,0,0.3); margin: 5px 0;">
+                        Hash 1: <code>5f4dcc3b5aa765d61d8327deb882cf99</code><br>
+                        Uzunluq: 32 simvol → <strong style="color: #ffff00;">MD5</strong>
+                    </div>
+                    <div style="padding: 10px; background: rgba(0,0,0,0.3); margin: 5px 0;">
+                        Hash 2: <code>e10adc3949ba59abbe56e057f20f883e</code><br>
+                        Uzunluq: 32 simvol → <strong style="color: #ffff00;">MD5</strong>
+                    </div>
+                    <div style="padding: 10px; background: rgba(0,0,0,0.3); margin: 5px 0;">
+                        Hash 3: <code>25d55ad283aa400af464c76d713c07ad</code><br>
+                        Uzunluq: 32 simvol → <strong style="color: #ffff00;">MD5</strong>
+                    </div>
+                    <br>
+                    <div style="color: #00ff00;">
+                        ✅ Bütün hash-lar <strong>MD5</strong> formatındadır!<br>
+                        💡 ADDIM 2-də parolları MD5-ə çevirib müqayisə edə bilərsiniz
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateHash() {
+            const password = document.getElementById('password-to-hash').value;
+            const output = document.getElementById('hash-gen-output');
+
+            if (!password) {
+                output.innerHTML = `<div class="result error" style="margin-top: 15px;">❌ Parol daxil edin!</div>`;
+                return;
+            }
+
+            const hash = md5Hash(password);
+
+            // Check if it matches any target hash
+            let match = null;
+            Object.keys(hashes).forEach(key => {
+                if (hashes[key].hash === hash) {
+                    match = {key: key, user: hashes[key].user};
+                }
+            });
+
+            if (match) {
+                // Mark as cracked
+                if (!crackedPasswords[match.key]) {
+                    crackedPasswords[match.key] = password;
+                    crackedCount++;
+                    markCracked(match.key, password, hashes[match.key].user);
+                }
+
+                output.innerHTML = `
+                    <div class="result success" style="margin-top: 15px;">
+                        <strong>🎉 MATCH TAPILDI!</strong><br><br>
+                        Password: <code>${password}</code><br>
+                        MD5 Hash: <code>${hash}</code><br><br>
+                        <div style="background: rgba(0,255,0,0.2); padding: 10px; border-radius: 5px; margin-top: 10px;">
+                            ✅ Bu hash database-də tapıldı!<br>
+                            User: <strong>${match.user}</strong><br>
+                            Cracked: ${crackedCount}/3
+                        </div>
+                    </div>
+                `;
+
+                if (crackedCount === 3) {
+                    setTimeout(() => showCrackedSection(), 1000);
+                }
+            } else {
+                output.innerHTML = `
+                    <div class="result" style="margin-top: 15px; background: rgba(255,255,0,0.1); border: 2px solid #ffff00; color: #ffff00;">
+                        Password: <code>${password}</code><br>
+                        MD5 Hash: <code>${hash}</code><br><br>
+                        ❌ Bu hash database-də tapılmadı.<br>
+                        <small>💡 Başqa parol sınayın və ya yuxarıdakı siyahıdan istifadə edin</small>
+                    </div>
+                `;
+            }
+        }
+
+        function testSinglePassword() {
+            const hashKey = document.getElementById('hash-select').value;
+            const password = document.getElementById('password-guess').value;
+            const output = document.getElementById('test-output');
+
+            if (!password) {
+                output.innerHTML = `<div class="result error" style="margin-top: 15px;">❌ Parol daxil edin!</div>`;
+                return;
+            }
+
+            const testHash = md5Hash(password);
+            const targetHash = hashes[hashKey].hash;
+            const user = hashes[hashKey].user;
+
+            output.innerHTML = `
+                <div class="result" style="margin-top: 15px;">
+                    <strong>🔍 TEST NƏTİCƏSİ:</strong><br><br>
+                    User: <code>${user}</code><br>
+                    Test parol: <code>${password}</code><br>
+                    Generated hash: <code>${testHash}</code><br>
+                    Target hash: <code>${targetHash}</code><br><br>
+            `;
+
+            if (testHash === targetHash) {
+                // Mark as cracked
+                if (!crackedPasswords[hashKey]) {
+                    crackedPasswords[hashKey] = password;
+                    crackedCount++;
+                    markCracked(hashKey, password, user);
+                }
+
+                output.innerHTML += `
+                    <div style="background: rgba(0,255,0,0.2); padding: 15px; border-radius: 5px; color: #00ff00;">
+                        ✅✅✅ UĞUR! HASH CRACK EDİLDİ! ✅✅✅<br><br>
+                        Password tapıldı: <strong style="font-size: 1.2em;">${password}</strong><br>
+                        Cracked: ${crackedCount}/3
+                    </div>
+                </div>
+                `;
+
+                if (crackedCount === 3) {
+                    setTimeout(() => showCrackedSection(), 1000);
+                }
+            } else {
+                output.innerHTML += `
+                    <div style="background: rgba(255,0,0,0.2); padding: 15px; border-radius: 5px; color: #ff0000;">
+                        ❌ HASH UYĞUN GƏLMƏDI!<br>
+                        <small>Hash-lar fərqlidir. Başqa parol sınayın.</small>
+                    </div>
+                </div>
+                `;
+            }
+        }
+
+        function markCracked(hashKey, password, user) {
+            const resultDiv = document.getElementById('result' + hashKey.charAt(hashKey.length - 1));
+            resultDiv.innerHTML = `<div class="result success" style="margin-top: 10px;">
+                ✅ CRACKED! Password: <strong>${password}</strong>
+            </div>`;
+        }
+
+        function showCrackedSection() {
+            const section = document.getElementById('cracked-section');
+            const list = document.getElementById('cracked-list');
+
+            let html = '';
+            Object.keys(hashes).forEach(key => {
+                if (crackedPasswords[key]) {
+                    html += `<div class="password-item">
+                        <strong style="color: #00ff00;">${hashes[key].user}</strong>:
+                        <span style="color: #ffff00;">${crackedPasswords[key]}</span>
+                    </div>`;
+                }
+            });
+
+            list.innerHTML = html;
+            section.style.display = 'block';
+            section.scrollIntoView({behavior: 'smooth'});
+        }
+
+        function claimFlag() {
+            if (crackedCount === 3) {
+                // Award points
+                if (window.CTF) {
+                    window.CTF.completeChallenge(10);
+                }
+
+                document.getElementById('final-section').style.display = 'block';
+                document.getElementById('final-section').scrollIntoView({behavior: 'smooth'});
+            }
+        }
+    </script>
+</body>
+</html>

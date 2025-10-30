@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Level 4 - System Shell Access</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            color: #00ff00;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 2px solid #00ff00;
+            margin-bottom: 30px;
+        }
+        h1 {
+            font-size: 2.5em;
+            text-shadow: 0 0 10px #00ff00;
+            margin-bottom: 10px;
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #00ff00;
+            text-decoration: none;
+            padding: 10px 20px;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        .back-link:hover {
+            background: rgba(0, 255, 0, 0.1);
+            transform: translateX(-5px);
+        }
+        .hint {
+            background: rgba(255, 255, 0, 0.05);
+            border-left: 4px solid #ffff00;
+            padding: 15px;
+            margin: 20px 0;
+            color: #ffff00;
+        }
+        .access-section {
+            background: rgba(255, 0, 0, 0.05);
+            border: 2px solid #ff0000;
+            border-radius: 10px;
+            padding: 40px;
+            max-width: 600px;
+            margin: 0 auto 30px;
+        }
+        .access-title {
+            color: #ff0000;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            background: #000;
+            color: #00ff00;
+            border: 2px solid #00ff00;
+            border-radius: 5px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 1em;
+            margin-bottom: 20px;
+        }
+        button {
+            width: 100%;
+            background: rgba(0, 255, 0, 0.1);
+            color: #00ff00;
+            border: 2px solid #00ff00;
+            padding: 15px;
+            font-size: 1.1em;
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background: rgba(0, 255, 0, 0.2);
+            box-shadow: 0 0 15px #00ff00;
+        }
+        .shell-section {
+            display: none;
+            background: rgba(0, 255, 0, 0.05);
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            padding: 30px;
+            margin-top: 30px;
+        }
+        .shell-header {
+            color: #ff0000;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .terminal {
+            background: #000;
+            border: 2px solid #00ff00;
+            border-radius: 5px;
+            padding: 20px;
+            min-height: 500px;
+            max-height: 700px;
+            overflow-y: auto;
+        }
+        .terminal-output {
+            margin-bottom: 20px;
+        }
+        .terminal-line {
+            margin: 5px 0;
+            line-height: 1.6;
+        }
+        .terminal-line.command {
+            color: #00ff00;
+        }
+        .terminal-line.output {
+            color: #aaffaa;
+        }
+        .terminal-line.error {
+            color: #ff0000;
+        }
+        .terminal-line.success {
+            color: #ffff00;
+        }
+        .terminal-line.warning {
+            color: #ff9900;
+        }
+        .terminal-input-line {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .terminal-prompt {
+            color: #ff0000;
+        }
+        #cmd-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            font-size: 1em;
+            outline: none;
+        }
+        .error-message {
+            background: rgba(255, 0, 0, 0.1);
+            border: 2px solid #ff0000;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+        .success-message {
+            background: rgba(0, 255, 0, 0.1);
+            border: 2px solid #00ff00;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+        .info-box {
+            background: rgba(0, 255, 255, 0.05);
+            border-left: 4px solid #00ffff;
+            padding: 15px;
+            margin: 15px 0;
+            color: #00ffff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-link">← Əsas səhifəyə qayıt</a>
+
+        <header>
+            <h1>⚡ LEVEL 4: SYSTEM SHELL ACCESS</h1>
+            <p style="color: #ff0000;">💀 Root Shell-ə giriş tələb olunur! 💀</p>
+        </header>
+
+        <div class="access-section" id="access-section">
+            <div class="access-title">🔐 ROOT ACCESS</div>
+
+            <div class="hint">
+                💡 <strong>İpucu:</strong> Level 2-dən admin parolunu tapmışdınız (.hidden/secret_info.txt faylında)
+            </div>
+
+            <label for="admin-pass" style="display: block; margin-bottom: 10px; color: #00ff00;">Root Password:</label>
+            <input type="password" id="admin-pass" placeholder="admin_pass_****">
+
+            <button onclick="accessShell()">🚀 SHELL-Ə GİRİŞ</button>
+
+            <div id="access-result"></div>
+        </div>
+
+        <div class="shell-section" id="shell-section">
+            <div class="shell-header">💻 ROOT SHELL AKTİV</div>
+
+            <div class="hint">
+                💡 <strong>Tapşırıq:</strong> Sistemdə gizli konfiqurasiya faylı var. Onu tap və bayrağı əldə et!<br>
+                <strong>İpucu:</strong> Sistem konfiqurasiyaları adətən /etc və ya /root qovluğunda olur
+            </div>
+
+            <div class="terminal" id="terminal">
+                <div class="terminal-output" id="terminal-output">
+                    <div class="terminal-line success">✅ Root giriş uğurlu! Sistem shell-ə xoş gəldiniz!</div>
+                    <div class="terminal-line warning">⚠️ XƏBƏRDARLIQ: Tam sistem nəzarətinə maliksiniz!</div>
+                    <div class="terminal-line output">Sistem: Linux CTF Server v4.0</div>
+                    <div class="terminal-line output">İstifadəçi: root</div>
+                    <div class="terminal-line output">Səlahiyyətlər: SUPERUSER (UID=0)</div>
+                    <div class="terminal-line output">─────────────────────────────────────</div>
+                    <div class="terminal-line">Kömək almaq üçün <span style="color: #ffff00;">help</span> yazın</div>
+                    <div class="terminal-line output">─────────────────────────────────────</div>
+                </div>
+
+                <div class="terminal-input-line">
+                    <span class="terminal-prompt">root@ctf-server:~#</span>
+                    <input type="text" id="cmd-input" autofocus>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ADMIN_PASSWORD = "admin_pass_2024";
+        let shellActive = false;
+
+        const fileSystem = {
+            '/': ['root', 'home', 'etc', 'var', 'usr', 'tmp'],
+            '/root': ['.bash_history', '.ssh', 'Documents', '.config'],
+            '/root/Documents': ['notes.txt', 'backup.tar.gz'],
+            '/root/.config': ['system.conf'],
+            '/root/.ssh': ['id_rsa', 'authorized_keys'],
+            '/etc': ['passwd', 'shadow', 'hosts', 'system.d'],
+            '/etc/system.d': ['config.ini', '.flag_config'],
+            '/home': ['user1', 'user2'],
+            '/var': ['log', 'www'],
+            '/usr': ['bin', 'local'],
+            '/tmp': ['cache.tmp']
+        };
+
+        const fileContents = {
+            '/root/.bash_history': 'cd /etc/system.d\nls -la\ncat .flag_config\nhistory -c',
+            '/root/Documents/notes.txt': 'TODO:\n- Check system configuration\n- Review flag storage in /etc/system.d\n- Clear bash history',
+            '/root/.config/system.conf': '[System]\nDebug=true\nLogLevel=verbose\nSecretPath=/etc/system.d/.flag_config',
+            '/etc/passwd': 'root:x:0:0:root:/root:/bin/bash\nuser1:x:1000:1000:User One:/home/user1:/bin/bash',
+            '/etc/hosts': '127.0.0.1 localhost\n192.168.1.1 ctf-server',
+            '/etc/system.d/config.ini': '[Config]\nServer=localhost\nPort=8080\nAuth=enabled',
+            '/etc/system.d/.flag_config': '# System Configuration Flag\n# DO NOT DELETE THIS FILE!\n\n[SYSTEM]\nMASTER_KEY=ULTIMATE_ACCESS_KEY_456\nFINAL_FLAG=FLAG{ROOT_COMMAND_EXECUTION_MASTER_2024}\n\n# This key unlocks Level 5\n# Keep it secret!'
+        };
+
+        let currentPath = '/root';
+
+        function accessShell() {
+            const password = document.getElementById('admin-pass').value;
+            const resultDiv = document.getElementById('access-result');
+
+            if (password === ADMIN_PASSWORD) {
+                shellActive = true;
+                resultDiv.innerHTML = `
+                    <div class="success-message">
+                        ✅ <strong>ROOT GİRİŞ UĞURLU!</strong><br>
+                        Shell yüklənir...
+                    </div>
+                `;
+                setTimeout(() => {
+                    document.getElementById('access-section').style.display = 'none';
+                    document.getElementById('shell-section').style.display = 'block';
+                    document.getElementById('cmd-input').focus();
+                }, 1500);
+            } else {
+                resultDiv.innerHTML = `
+                    <div class="error-message">
+                        ❌ <strong>GİRİŞ UĞURSUZ!</strong><br>
+                        Yanlış root password! Level 2-dən .hidden/secret_info.txt faylını oxuyun.
+                    </div>
+                `;
+            }
+        }
+
+        function executeCommand(cmd) {
+            const output = document.getElementById('terminal-output');
+            const parts = cmd.trim().split(' ');
+            const command = parts[0];
+            const args = parts.slice(1);
+
+            output.innerHTML += `<div class="terminal-line command">root@ctf-server:${currentPath}# ${cmd}</div>`;
+
+            let result = '';
+
+            switch(command) {
+                case 'help':
+                    result = `<div class="terminal-line output">Mövcud əmrlər:</div>
+                              <div class="terminal-line output">  ls [path] [-la]  - faylları göstər (gizli fayllar üçün -la)</div>
+                              <div class="terminal-line output">  cd [path]        - direktoriyanı dəyiş</div>
+                              <div class="terminal-line output">  cat [file]       - fayl məzmununu oxu</div>
+                              <div class="terminal-line output">  pwd              - cari direktoriyanı göstər</div>
+                              <div class="terminal-line output">  find [name]      - fayl axtar</div>
+                              <div class="terminal-line output">  grep [text]      - mətn axtar</div>
+                              <div class="terminal-line output">  whoami           - istifadəçi adını göstər</div>
+                              <div class="terminal-line output">  uname            - sistem məlumatı</div>
+                              <div class="terminal-line output">  history          - əmr tarixçəsi</div>
+                              <div class="terminal-line output">  clear            - ekranı təmizlə</div>`;
+                    break;
+
+                case 'ls':
+                    let showHidden = args.includes('-la') || args.includes('-a');
+                    let lsPath = currentPath;
+
+                    args.forEach(arg => {
+                        if (!arg.startsWith('-')) {
+                            lsPath = arg.startsWith('/') ? arg : currentPath + '/' + arg;
+                        }
+                    });
+
+                    if (fileSystem[lsPath]) {
+                        let files = fileSystem[lsPath];
+                        if (!showHidden) {
+                            files = files.filter(f => !f.startsWith('.'));
+                        }
+                        result = `<div class="terminal-line output">${files.join('  ')}</div>`;
+                        if (!showHidden && fileSystem[lsPath].some(f => f.startsWith('.'))) {
+                            result += `<div class="terminal-line output" style="color: #888;">Gizli fayllar mövcuddur. Görmək üçün: ls -la</div>`;
+                        }
+                    } else {
+                        result = `<div class="terminal-line error">ls: ${lsPath}: No such directory</div>`;
+                    }
+                    break;
+
+                case 'cd':
+                    if (!args[0]) {
+                        currentPath = '/root';
+                        result = '';
+                    } else if (args[0] === '..') {
+                        const parts = currentPath.split('/').filter(p => p);
+                        parts.pop();
+                        currentPath = '/' + parts.join('/');
+                        if (currentPath === '/') currentPath = '/';
+                        result = '';
+                    } else {
+                        const newPath = args[0].startsWith('/') ? args[0] : currentPath + '/' + args[0];
+                        if (fileSystem[newPath]) {
+                            currentPath = newPath;
+                            result = '';
+                        } else {
+                            result = `<div class="terminal-line error">cd: ${newPath}: No such directory</div>`;
+                        }
+                    }
+                    break;
+
+                case 'cat':
+                    if (!args[0]) {
+                        result = `<div class="terminal-line error">cat: fayl adı göstərilməyib</div>`;
+                    } else {
+                        const filePath = args[0].startsWith('/') ? args[0] : currentPath + '/' + args[0];
+                        if (fileContents[filePath]) {
+                            const content = fileContents[filePath].split('\n').map(line => {
+                                if (line.includes('FLAG{') || line.includes('MASTER_KEY')) {
+                                    return `<div class="terminal-line success">${line}</div>`;
+                                }
+                                return `<div class="terminal-line output">${line}</div>`;
+                            }).join('');
+                            result = content;
+
+                            if (filePath === '/etc/system.d/.flag_config') {
+                                result += `<div class="terminal-line success" style="margin-top: 20px; padding: 15px; background: rgba(255, 255, 0, 0.1);">
+                                    🎉 TƏBRIKLƏR! BAYRAQ TAPILDI!<br>
+                                    Master Key: ULTIMATE_ACCESS_KEY_456<br>
+                                    Bu açarı Level 5 üçün yadda saxla!<br>
+                                    <a href="challenge6.html" style="color: #00ff00; text-decoration: underline;">➡️ Final Level-ə keç</a>
+                                </div>`;
+                            }
+                        } else {
+                            result = `<div class="terminal-line error">cat: ${filePath}: No such file</div>`;
+                        }
+                    }
+                    break;
+
+                case 'pwd':
+                    result = `<div class="terminal-line output">${currentPath}</div>`;
+                    break;
+
+                case 'find':
+                    if (!args[0]) {
+                        result = `<div class="terminal-line error">find: fayl adı göstərilməyib</div>`;
+                    } else {
+                        const searchName = args[0];
+                        const found = [];
+                        for (let path in fileSystem) {
+                            if (fileSystem[path].includes(searchName)) {
+                                found.push(path + '/' + searchName);
+                            }
+                        }
+                        if (found.length > 0) {
+                            result = found.map(f => `<div class="terminal-line output">${f}</div>`).join('');
+                        } else {
+                            result = `<div class="terminal-line error">find: '${searchName}' tapılmadı</div>`;
+                        }
+                    }
+                    break;
+
+                case 'grep':
+                    if (!args[0]) {
+                        result = `<div class="terminal-line error">grep: mətn göstərilməyib</div>`;
+                    } else {
+                        const searchText = args.join(' ').toLowerCase();
+                        const matches = [];
+                        for (let filePath in fileContents) {
+                            if (fileContents[filePath].toLowerCase().includes(searchText)) {
+                                matches.push(`${filePath}: ${fileContents[filePath].split('\n').find(line =>
+                                    line.toLowerCase().includes(searchText))}`);
+                            }
+                        }
+                        if (matches.length > 0) {
+                            result = matches.map(m => `<div class="terminal-line success">${m}</div>`).join('');
+                        } else {
+                            result = `<div class="terminal-line error">grep: '${searchText}' tapılmadı</div>`;
+                        }
+                    }
+                    break;
+
+                case 'whoami':
+                    result = `<div class="terminal-line output">root</div>`;
+                    break;
+
+                case 'uname':
+                    result = `<div class="terminal-line output">Linux ctf-server 5.15.0-ctf #1 SMP x86_64 GNU/Linux</div>`;
+                    break;
+
+                case 'history':
+                    result = `<div class="terminal-line output">İpucu: .bash_history faylını oxuyun (cat /root/.bash_history)</div>`;
+                    break;
+
+                case 'clear':
+                    output.innerHTML = '';
+                    return;
+
+                case '':
+                    result = '';
+                    break;
+
+                default:
+                    result = `<div class="terminal-line error">bash: ${command}: command not found</div>`;
+            }
+
+            if (result) {
+                output.innerHTML += result;
+            }
+
+            const terminal = document.getElementById('terminal');
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        document.getElementById('cmd-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                const cmd = this.value;
+                executeCommand(cmd);
+                this.value = '';
+            }
+        });
+
+        document.getElementById('admin-pass').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                accessShell();
+            }
+        });
+    </script>
+</body>
+</html>

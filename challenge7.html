@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Level 7 - File Analysis & Decryption</title>
+    <script src="scoring.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            color: #00ff00;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 2px solid #00ff00;
+            margin-bottom: 30px;
+        }
+        h1 {
+            font-size: 2.5em;
+            text-shadow: 0 0 10px #00ff00;
+            margin-bottom: 10px;
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #00ff00;
+            text-decoration: none;
+            padding: 10px 20px;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        .back-link:hover {
+            background: rgba(0, 255, 0, 0.1);
+            transform: translateX(-5px);
+        }
+        .warning {
+            background: rgba(255, 0, 0, 0.1);
+            border: 2px solid #ff0000;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+            color: #ff6666;
+        }
+        .terminal-container {
+            background: #000;
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .terminal-header {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #00ff00;
+        }
+        .terminal-button {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ff0000;
+        }
+        .terminal-button:nth-child(2) { background: #ffff00; }
+        .terminal-button:nth-child(3) { background: #00ff00; }
+        .terminal-output {
+            min-height: 400px;
+            max-height: 600px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+        .terminal-line {
+            margin: 5px 0;
+            line-height: 1.6;
+        }
+        .terminal-line.command {
+            color: #00ff00;
+        }
+        .terminal-line.output {
+            color: #aaffaa;
+        }
+        .terminal-line.error {
+            color: #ff0000;
+        }
+        .terminal-line.success {
+            color: #ffff00;
+        }
+        .terminal-input-line {
+            display: flex;
+            gap: 10px;
+        }
+        .terminal-prompt {
+            color: #00ffff;
+            white-space: nowrap;
+        }
+        #cmd-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            font-size: 1em;
+            outline: none;
+        }
+        .hint-box {
+            background: rgba(255, 255, 0, 0.05);
+            border-left: 4px solid #ffff00;
+            padding: 20px;
+            margin: 20px 0;
+            color: #ffff00;
+        }
+        .info-box {
+            background: rgba(0, 255, 255, 0.05);
+            border-left: 4px solid #00ffff;
+            padding: 20px;
+            margin: 20px 0;
+            color: #00ffff;
+        }
+        .flag-section {
+            display: none;
+            background: linear-gradient(135deg, rgba(0, 255, 0, 0.1) 0%, rgba(0, 255, 255, 0.1) 100%);
+            border: 3px solid #00ff00;
+            border-radius: 15px;
+            padding: 40px;
+            margin-top: 40px;
+            text-align: center;
+        }
+        .flag-display {
+            background: #000;
+            color: #ffff00;
+            font-size: 2em;
+            padding: 30px;
+            border-radius: 10px;
+            margin: 30px 0;
+            text-shadow: 0 0 10px #ffff00;
+            border: 2px solid #ffff00;
+        }
+        .progress-info {
+            background: rgba(0, 255, 0, 0.05);
+            border: 1px solid #00ff00;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        code {
+            background: rgba(0, 255, 255, 0.2);
+            color: #00ffff;
+            padding: 3px 8px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-link">← Əsas səhifəyə qayıt</a>
+
+        <header>
+            <h1>💾 LEVEL 7: FILE ANALYSIS & DECRYPTION</h1>
+            <p style="color: #ff0000;">⚡ Find → Analyze → Decrypt → Execute! ⚡</p>
+        </header>
+
+        <div class="warning">
+            <strong>🚨 SİTUASİYA:</strong><br>
+            IT Kafedra serverində şübhəli fayllar aşkarlandı! Fayllar müxtəlif üsullarla şifrələnib.<br>
+            <strong>MİSSİYA:</strong> CMD əmrləri ilə faylları tap, oxu, analiz et və dekript et!
+        </div>
+
+        <div class="info-box">
+            <strong>📋 TƏLİMAT:</strong><br>
+            • Faylları tapmaq üçün <code>dir</code> əmrindən istifadə et<br>
+            • Fayl məzmununu oxumaq üçün <code>type filename</code> əmri<br>
+            • Hər fayl fərqli şifrələmə metodundan istifadə edir<br>
+            • Bütün faylları analiz edib dekript et və bayrağı tap!
+        </div>
+
+        <div class="progress-info">
+            📊 Progress: <span id="progress-text">0/4 fayllar analiz edildi</span>
+        </div>
+
+        <!-- CMD Terminal -->
+        <div class="terminal-container">
+            <div class="terminal-header">
+                <div class="terminal-button"></div>
+                <div class="terminal-button"></div>
+                <div class="terminal-button"></div>
+                <span style="color: #00ff00; margin-left: 10px; font-size: 0.9em;">C:\kafedra\evidence</span>
+            </div>
+
+            <div class="terminal-output" id="terminal-output">
+                <div class="terminal-line success">Microsoft Windows [Version 10.0.19041]</div>
+                <div class="terminal-line success">(c) 2024 IT Kafedra - Evidence Analysis System</div>
+                <div class="terminal-line output">────────────────────────────────────────────────</div>
+                <div class="terminal-line">🔍 Sistem hazırdır. Faylları analiz etməyə başlayın...</div>
+                <div class="terminal-line">💡 Kömək üçün <span style="color: #ffff00;">help</span> yazın</div>
+                <div class="terminal-line output">────────────────────────────────────────────────</div>
+            </div>
+
+            <div class="terminal-input-line">
+                <span class="terminal-prompt">C:\kafedra\evidence></span>
+                <input type="text" id="cmd-input" autofocus>
+            </div>
+        </div>
+
+        <div class="hint-box">
+            <strong>💡 İPUCU:</strong><br>
+            • Əvvəlcə <code>dir</code> ilə mövcud faylları gör<br>
+            • Hər faylı <code>type</code> ilə oxu və şifrələmə növünü təyin et<br>
+            • Base64, ROT13, Hex və ya digər metodlarla şifrələnmiş ola bilər<br>
+            • Dekript etmək üçün <code>decrypt filename [method]</code> istifadə et
+        </div>
+
+        <!-- Flag Section -->
+        <div class="flag-section" id="flag-section">
+            <h2 style="color: #00ff00; font-size: 2.5em; margin-bottom: 20px;">
+                🎉 MİSSİYA TAMAMLANDİ! 🎉
+            </h2>
+            <p style="color: #00ffff; font-size: 1.3em;">
+                Bütün faylları uğurla analiz və dekript etdiniz!
+            </p>
+
+            <div class="flag-display">
+                🚩 FLAG{FILE_FORENSICS_MASTER_2024} 🚩
+            </div>
+
+            <div style="background: rgba(0, 255, 0, 0.1); border-left: 4px solid #00ff00; padding: 20px; border-radius: 5px; margin: 30px 0; text-align: left;">
+                <div style="color: #ffff00; font-size: 1.2em; margin-bottom: 10px;">
+                    🔑 SECRET KEY
+                </div>
+                <div style="color: #00ff00; font-size: 1.1em;">
+                    FILE_FORENSICS_KEY_777
+                </div>
+            </div>
+
+            <button onclick="window.CTF.completeChallenge(7); setTimeout(() => window.location.href='index.html', 2000);"
+                    style="background: rgba(0, 255, 0, 0.2); color: #00ff00; border: 2px solid #00ff00; padding: 15px 40px; font-size: 1.1em; cursor: pointer; border-radius: 5px; font-family: 'Courier New', monospace;">
+                ✅ Challenge Tamamlandı (+200 XAL)
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // File system
+        const fileSystem = {
+            'evidence1.txt': {
+                content: 'RkxBR3tGSUxFX0ZP',
+                encrypted: true,
+                method: 'base64',
+                decrypted: 'FLAG{FILE_FO'
+            },
+            'evidence2.txt': {
+                content: 'ERAFVPF9',
+                encrypted: true,
+                method: 'base64',
+                decrypted: 'RENSICS_'
+            },
+            'evidence3.dat': {
+                content: '4d 41 53 54 45 52',
+                encrypted: true,
+                method: 'hex',
+                decrypted: 'MASTER'
+            },
+            'evidence4.log': {
+                content: 'XzIwMjR9',
+                encrypted: true,
+                method: 'base64',
+                decrypted: '_2024}'
+            },
+            'readme.txt': {
+                content: `IT Kafedra Evidence Files
+=========================
+Bu direktoriyada 4 evidence fayli var.
+Her biri fərqli üsulla şifrələnib.
+
+Faylları tap, analiz et, dekript et!
+
+Supported decryption methods:
+- base64: Base64 encoded data
+- hex: Hexadecimal encoded data
+- rot13: ROT13 cipher
+
+Usage: decrypt [filename] [method]
+Example: decrypt evidence1.txt base64`,
+                encrypted: false
+            }
+        };
+
+        let commandHistory = [];
+        let historyIndex = -1;
+        let filesDecrypted = new Set();
+
+        const terminalInput = document.getElementById('cmd-input');
+        const terminalOutput = document.getElementById('terminal-output');
+
+        // Command execution
+        terminalInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                const cmd = this.value.trim();
+                if (cmd) {
+                    commandHistory.push(cmd);
+                    historyIndex = commandHistory.length;
+                    executeCommand(cmd);
+                    this.value = '';
+                }
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (historyIndex > 0) {
+                    historyIndex--;
+                    this.value = commandHistory[historyIndex];
+                }
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (historyIndex < commandHistory.length - 1) {
+                    historyIndex++;
+                    this.value = commandHistory[historyIndex];
+                } else {
+                    historyIndex = commandHistory.length;
+                    this.value = '';
+                }
+            }
+        });
+
+        function executeCommand(cmd) {
+            addOutput(`<div class="terminal-line command">C:\\kafedra\\evidence> ${cmd}</div>`);
+
+            const parts = cmd.toLowerCase().trim().split(/\s+/);
+            const command = parts[0];
+
+            if (command === 'dir' || command === 'ls') {
+                handleDir();
+            } else if (command === 'type' || command === 'cat') {
+                if (parts[1]) {
+                    handleType(parts[1]);
+                } else {
+                    addOutput('<div class="terminal-line error">Sintaksis: type [filename]</div>');
+                }
+            } else if (command === 'decrypt') {
+                if (parts.length >= 3) {
+                    handleDecrypt(parts[1], parts[2]);
+                } else {
+                    addOutput('<div class="terminal-line error">Sintaksis: decrypt [filename] [method]</div>');
+                    addOutput('<div class="terminal-line output">Methods: base64, hex, rot13</div>');
+                }
+            } else if (command === 'help') {
+                handleHelp();
+            } else if (command === 'clear' || command === 'cls') {
+                terminalOutput.innerHTML = '';
+            } else if (command === 'flag') {
+                handleFlag();
+            } else if (cmd.trim() === '') {
+                return;
+            } else {
+                addOutput(`<div class="terminal-line error">'${command}' əmri tanınmır. 'help' yazın.</div>`);
+            }
+
+            scrollToBottom();
+        }
+
+        function handleDir() {
+            addOutput('<div class="terminal-line output"> Directory of C:\\kafedra\\evidence</div>');
+            addOutput('<div class="terminal-line output">───────────────────────────────────────</div>');
+
+            for (const filename in fileSystem) {
+                const file = fileSystem[filename];
+                const size = file.content.length;
+                const type = file.encrypted ? '[ENCRYPTED]' : '[TEXT]';
+                const decrypted = filesDecrypted.has(filename) ? '✓ DECRYPTED' : '';
+                addOutput(`<div class="terminal-line output">📄 ${filename.padEnd(20)} ${type.padEnd(15)} ${size} bytes  ${decrypted}</div>`);
+            }
+
+            addOutput('<div class="terminal-line output">───────────────────────────────────────</div>');
+            addOutput(`<div class="terminal-line output">Total: ${Object.keys(fileSystem).length} files</div>`);
+        }
+
+        function handleType(filename) {
+            if (fileSystem[filename]) {
+                const file = fileSystem[filename];
+                addOutput(`<div class="terminal-line output">═══ Content of ${filename} ═══</div>`);
+                addOutput(`<div class="terminal-line output">${file.content}</div>`);
+                addOutput(`<div class="terminal-line output">═══════════════════════════════════</div>`);
+
+                if (file.encrypted && !filesDecrypted.has(filename)) {
+                    addOutput(`<div class="terminal-line success">💡 Fayl şifrələnib! Dekript etmək üçün: decrypt ${filename} [method]</div>`);
+                }
+            } else {
+                addOutput(`<div class="terminal-line error">Fayl tapılmadı: ${filename}</div>`);
+            }
+        }
+
+        function handleDecrypt(filename, method) {
+            if (!fileSystem[filename]) {
+                addOutput(`<div class="terminal-line error">Fayl tapılmadı: ${filename}</div>`);
+                return;
+            }
+
+            const file = fileSystem[filename];
+
+            if (!file.encrypted) {
+                addOutput(`<div class="terminal-line output">${filename} şifrələnməyib.</div>`);
+                return;
+            }
+
+            if (file.method !== method) {
+                addOutput(`<div class="terminal-line error">❌ Yanlış dekriptasiya metodu!</div>`);
+                addOutput(`<div class="terminal-line output">💡 İpucu: Bu fayl ${file.method} ilə şifrələnib.</div>`);
+                return;
+            }
+
+            // Decrypt
+            filesDecrypted.add(filename);
+            addOutput(`<div class="terminal-line success">✓ Dekriptasiya uğurlu!</div>`);
+            addOutput(`<div class="terminal-line success">═══ Decrypted Content ═══</div>`);
+            addOutput(`<div class="terminal-line success">${file.decrypted}</div>`);
+            addOutput(`<div class="terminal-line success">═════════════════════════</div>`);
+
+            updateProgress();
+
+            // Check if all encrypted files are decrypted
+            const encryptedFiles = Object.keys(fileSystem).filter(f => fileSystem[f].encrypted);
+            if (filesDecrypted.size === encryptedFiles.length) {
+                setTimeout(() => {
+                    addOutput('<div class="terminal-line success">════════════════════════════════════════</div>');
+                    addOutput('<div class="terminal-line success">🎉 Bütün fayllar dekript edildi!</div>');
+                    addOutput('<div class="terminal-line success">💡 Bayrağı görmək üçün: flag</div>');
+                    addOutput('<div class="terminal-line success">════════════════════════════════════════</div>');
+                }, 500);
+            }
+        }
+
+        function handleFlag() {
+            const encryptedFiles = Object.keys(fileSystem).filter(f => fileSystem[f].encrypted);
+
+            if (filesDecrypted.size < encryptedFiles.length) {
+                addOutput(`<div class="terminal-line error">❌ Əvvəlcə bütün faylları dekript et!</div>`);
+                addOutput(`<div class="terminal-line output">Progress: ${filesDecrypted.size}/${encryptedFiles.length} files decrypted</div>`);
+                return;
+            }
+
+            addOutput('<div class="terminal-line success">════════════════════════════════════════</div>');
+            addOutput('<div class="terminal-line success">🔍 FLAG PARTS COMBINED:</div>');
+            addOutput('<div class="terminal-line success">════════════════════════════════════════</div>');
+
+            let fullFlag = '';
+            ['evidence1.txt', 'evidence2.txt', 'evidence3.dat', 'evidence4.log'].forEach(f => {
+                if (fileSystem[f]) {
+                    addOutput(`<div class="terminal-line output">${f}: ${fileSystem[f].decrypted}</div>`);
+                    fullFlag += fileSystem[f].decrypted;
+                }
+            });
+
+            addOutput('<div class="terminal-line success">════════════════════════════════════════</div>');
+            addOutput(`<div class="terminal-line success" style="font-size: 1.2em; color: #ffff00;">🚩 ${fullFlag}</div>`);
+            addOutput('<div class="terminal-line success">════════════════════════════════════════</div>');
+
+            setTimeout(() => {
+                document.getElementById('flag-section').style.display = 'block';
+                document.getElementById('flag-section').scrollIntoView({ behavior: 'smooth' });
+            }, 1000);
+        }
+
+        function handleHelp() {
+            addOutput('<div class="terminal-line output">════════ AVAILABLE COMMANDS ════════</div>');
+            addOutput('<div class="terminal-line output">dir / ls          - Faylları göstər</div>');
+            addOutput('<div class="terminal-line output">type [file]       - Fayl məzmununu oxu</div>');
+            addOutput('<div class="terminal-line output">decrypt [file] [method] - Faylı dekript et</div>');
+            addOutput('<div class="terminal-line output">                   Methods: base64, hex, rot13</div>');
+            addOutput('<div class="terminal-line output">flag              - Final bayrağı göstər</div>');
+            addOutput('<div class="terminal-line output">clear / cls       - Ekranı təmizlə</div>');
+            addOutput('<div class="terminal-line output">help              - Bu mesajı göstər</div>');
+            addOutput('<div class="terminal-line output">═════════════════════════════════════</div>');
+        }
+
+        function addOutput(html) {
+            terminalOutput.innerHTML += html;
+        }
+
+        function scrollToBottom() {
+            const container = terminalOutput.parentElement;
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function updateProgress() {
+            const encryptedFiles = Object.keys(fileSystem).filter(f => fileSystem[f].encrypted);
+            document.getElementById('progress-text').textContent =
+                `${filesDecrypted.size}/${encryptedFiles.length} fayllar analiz edildi`;
+        }
+
+        // Check auth
+        window.addEventListener('load', function() {
+            const user = window.CTF?.checkAuth();
+            if (!user) {
+                alert('⚠️ Əvvəlcə giriş etməlisiniz!');
+                window.location.href = 'login.html';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Level 9 - Windows Forensics</title>
+    <script src="scoring.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Consolas', 'Courier New', monospace;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            color: #00ff00;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 2px solid #00ff00;
+            margin-bottom: 30px;
+        }
+        h1 {
+            font-size: 2.5em;
+            text-shadow: 0 0 10px #00ff00;
+            margin-bottom: 10px;
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #00ff00;
+            text-decoration: none;
+            padding: 10px 20px;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        .back-link:hover {
+            background: rgba(0, 255, 0, 0.1);
+            transform: translateX(-5px);
+        }
+        .info-box {
+            background: rgba(0, 120, 215, 0.1);
+            border-left: 4px solid #0078d7;
+            padding: 20px;
+            margin: 20px 0;
+            color: #00d7ff;
+        }
+        .hint {
+            background: rgba(255, 255, 0, 0.05);
+            border-left: 4px solid #ffff00;
+            padding: 15px;
+            margin: 15px 0;
+            color: #ffff00;
+        }
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 20px;
+            margin-top: 30px;
+        }
+        .terminal-container {
+            background: #0c0c0c;
+            border: 2px solid #0078d7;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        .terminal-header {
+            background: #0078d7;
+            color: #fff;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .terminal-tabs {
+            display: flex;
+            gap: 10px;
+        }
+        .terminal-tab {
+            padding: 5px 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+        .terminal-tab.active {
+            background: #fff;
+            color: #0078d7;
+            font-weight: bold;
+        }
+        .terminal-body {
+            background: #0c0c0c;
+            padding: 20px;
+            min-height: 500px;
+            max-height: 600px;
+            overflow-y: auto;
+            font-family: 'Consolas', monospace;
+            font-size: 0.95em;
+        }
+        .terminal-output {
+            color: #c0c0c0;
+            margin-bottom: 10px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .terminal-input-line {
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+        }
+        .terminal-prompt {
+            color: #00ff00;
+            margin-right: 10px;
+            white-space: nowrap;
+        }
+        .terminal-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-family: 'Consolas', monospace;
+            font-size: 0.95em;
+            outline: none;
+        }
+        .cmd-prompt-text {
+            color: #c0c0c0;
+        }
+        .ps-prompt-text {
+            color: #00d7ff;
+        }
+        .success-text {
+            color: #00ff00;
+        }
+        .error-text {
+            color: #ff0000;
+        }
+        .warning-text {
+            color: #ffff00;
+        }
+        .commands-help {
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid #0078d7;
+            border-radius: 5px;
+            padding: 20px;
+        }
+        .evidence-box {
+            background: rgba(255, 0, 0, 0.1);
+            border: 2px solid #ff0000;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .file-content {
+            background: #000;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.85em;
+            color: #c0c0c0;
+            max-height: 200px;
+            overflow-y: auto;
+            word-wrap: break-word;
+        }
+        .final-section {
+            display: none;
+            background: linear-gradient(135deg, rgba(0, 120, 215, 0.1) 0%, rgba(0, 255, 0, 0.1) 100%);
+            border: 3px solid #0078d7;
+            border-radius: 15px;
+            padding: 40px;
+            margin-top: 40px;
+            text-align: center;
+        }
+        .flag-display {
+            background: #000;
+            color: #ffff00;
+            font-size: 1.8em;
+            padding: 30px;
+            border-radius: 10px;
+            margin: 30px 0;
+            text-shadow: 0 0 10px #ffff00;
+            border: 2px solid #ffff00;
+        }
+        code {
+            background: rgba(0, 120, 215, 0.2);
+            color: #00d7ff;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Consolas', monospace;
+        }
+        @media (max-width: 1200px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-link">← Əsas səhifəyə qayıt</a>
+
+        <header>
+            <h1>💻 LEVEL 9: WINDOWS FORENSICS</h1>
+            <p style="color: #0078d7;">⚡ Interactive CMD & PowerShell Terminal! ⚡</p>
+        </header>
+
+        <div class="info-box">
+            📋 <strong>CASE:</strong> IT Kafedra Windows serverindən şübhəli fayl tapıldı!<br>
+            Aşağıdakı terminalda Windows komandalarını yazaraq forensic investigation et.<br>
+            <strong>Evidence File: C:\Evidence\secret_data.txt</strong>
+        </div>
+
+        <div class="hint">
+            💡 <strong>NECƏ İŞLƏMƏK LAZIMDIR:</strong><br>
+            1️⃣ Sağdakı komand siyahısından istifadə edin<br>
+            2️⃣ Terminala komandı yazıb ENTER basın<br>
+            3️⃣ Base64 məlumatı decode edin<br>
+            4️⃣ FLAG-ı tapın!<br><br>
+            <strong>İPUCU:</strong> <code>help</code> yazın mövcud komandaları görmək üçün
+        </div>
+
+        <div class="main-grid">
+            <!-- TERMINAL -->
+            <div class="terminal-container">
+                <div class="terminal-header">
+                    <span>🪟 Windows Terminal</span>
+                    <div class="terminal-tabs">
+                        <div class="terminal-tab active" onclick="switchTerminal('cmd')">⌨️ CMD</div>
+                        <div class="terminal-tab" onclick="switchTerminal('powershell')">🔷 PowerShell</div>
+                    </div>
+                </div>
+                <div class="terminal-body" id="terminal-body">
+                    <div class="terminal-output">Microsoft Windows [Version 10.0.22621.2715]
+(c) Microsoft Corporation. All rights reserved.
+
+C:\Evidence> <span class="success-text">Evidence file found: secret_data.txt</span>
+C:\Evidence> <span class="warning-text">Type 'help' to see available commands</span>
+</div>
+                    <div class="terminal-input-line">
+                        <span class="terminal-prompt" id="terminal-prompt">C:\Evidence></span>
+                        <input type="text" class="terminal-input" id="terminal-input" autofocus>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HINTS SIDEBAR -->
+            <div class="commands-help">
+                <h3 style="color: #0078d7; margin-bottom: 15px;">🔍 INVESTIGATION NOTES</h3>
+
+                <div class="evidence-box">
+                    <strong style="color: #ff0000;">📄 EVIDENCE FILE</strong>
+                    <div style="color: #ffff00; margin: 10px 0;">
+                        Location: C:\Evidence\secret_data.txt<br>
+                        Size: 1,247 bytes<br>
+                        Status: <span style="color: #ff0000;">Base64 Encoded</span>
+                    </div>
+                    <div class="file-content" id="file-preview">
+U3lzdGVtIEJhY2t1cCBEYXRhDQpTZXJ2ZXI6IElUX0tBRkVEUkFfU1ZSXzAxDQpEYXRlOiAyMDI0LTEwLTE1DQoNCltDT05GSURFTlRJQUxdDQoNCkFkbWluIFBhc3N3b3JkOiBJVF9BZG1pbjIwMjQhDQpEYXRhYmFzZSBLZXk6IERCXzEyMzQ1Njc4OTANCg0KW0hJRERFTl9GTEFHXQ0KRkxBR3tXSU5ET1dTX0ZPUkVOU0lDU19NQVNURVJfMjAyNH0NCg0KW1NFQ1JFVF9LRVldDQpGT1JFTlNJQ1NfV0lORE9XU19LRVlfOTk5DQoNCkJhY2t1cCBDb21wbGV0ZWQgU3VjY2Vzc2Z1bGx5Lg==
+                    </div>
+                </div>
+
+                <div style="background: rgba(255, 255, 0, 0.1); border: 2px solid #ffff00; border-radius: 5px; padding: 15px; margin: 15px 0;">
+                    <strong style="color: #ffff00;">💡 İPUCULAR:</strong>
+                    <div style="color: #aaffaa; margin-top: 10px; line-height: 1.8; font-size: 0.9em;">
+                        1️⃣ Terminala <code style="background: rgba(0,0,0,0.3); padding: 2px 5px;">help</code> yazın<br>
+                        2️⃣ File haqqında məlumat əldə edin<br>
+                        3️⃣ Base64 decode etmək lazımdır<br>
+                        4️⃣ Decoded data-da FLAG axtarın
+                    </div>
+                </div>
+
+                <div id="cmd-hints" style="background: rgba(0, 120, 215, 0.1); border: 2px solid #0078d7; border-radius: 5px; padding: 15px; margin: 15px 0;">
+                    <strong style="color: #00d7ff;">⌨️ CMD TOOLS:</strong>
+                    <div style="color: #aaffaa; margin-top: 10px; line-height: 1.8; font-size: 0.9em;">
+                        • File info görmək üçün: <code style="background: rgba(0,0,0,0.3); padding: 2px 5px;">dir</code><br>
+                        • File oxumaq üçün: <code style="background: rgba(0,0,0,0.3); padding: 2px 5px;">type</code><br>
+                        • Base64 decode: <code style="background: rgba(0,0,0,0.3); padding: 2px 5px;">certutil</code><br>
+                        • String axtarış: <code style="background: rgba(0,0,0,0.3); padding: 2px 5px;">findstr</code>
+                    </div>
+                </div>
+
+                <div id="ps-hints" style="display: none; background: rgba(0, 120, 215, 0.1); border: 2px solid #0078d7; border-radius: 5px; padding: 15px; margin: 15px 0;">
+                    <strong style="color: #00d7ff;">🔷 POWERSHELL TOOLS:</strong>
+                    <div style="color: #aaffaa; margin-top: 10px; line-height: 1.8; font-size: 0.9em;">
+                        • File info: <code style="background: rgba(0,0,0,0.3); padding: 2px 5px;">Get-ChildItem</code><br>
+                        • File oxu: <code style="background: rgba(0,0,0,0.3); padding: 2px 5px;">Get-Content</code><br>
+                        • Base64 decode: <code style="background: rgba(0,0,0,0.3); padding: 2px 5px;">[Convert]::FromBase64String</code><br>
+                        • Pattern search: <code style="background: rgba(0,0,0,0.3); padding: 2px 5px;">Select-String</code>
+                    </div>
+                </div>
+
+                <div style="background: rgba(255, 0, 0, 0.1); border: 2px solid #ff0000; border-radius: 5px; padding: 15px; margin: 15px 0;">
+                    <strong style="color: #ff0000;">⚠️ OBJECTIVE:</strong>
+                    <div style="color: #ffaa00; margin-top: 10px; font-size: 0.95em;">
+                        Base64 encoded file-ı decode edərək<br>
+                        içindəki FLAG-ı tapmalısınız!
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="final-section" id="final-section">
+            <h2 style="color: #00ff00; font-size: 2.5em; margin-bottom: 20px;">
+                🎉 FORENSICS COMPLETED! 🎉
+            </h2>
+            <p style="color: #00d7ff; font-size: 1.3em; line-height: 1.8;">
+                Windows komandaları ilə Base64 məlumatı decode edib<br>
+                FLAG-ı uğurla tapdınız!
+            </p>
+
+            <div class="flag-display">
+                🚩 FLAG DECODED!<br>
+                <div style="margin-top: 15px; font-size: 0.9em;">
+                    FLAG{WINDOWS_FORENSICS_MASTER_2024}
+                </div>
+            </div>
+
+            <div style="background: rgba(0, 120, 215, 0.2); border-left: 4px solid #0078d7; padding: 20px; border-radius: 5px; margin: 30px 0; text-align: left;">
+                <div style="color: #ffff00; font-size: 1.2em; margin-bottom: 10px;">
+                    🔑 SECRET KEY
+                </div>
+                <div style="color: #00ff00; font-size: 1.1em;">
+                    FORENSICS_WINDOWS_KEY_999
+                </div>
+            </div>
+
+            <div style="margin-top: 40px;">
+                <a href="challenge10.html" style="display: inline-block; padding: 15px 40px; background: rgba(0, 120, 215, 0.3); border: 2px solid #0078d7; border-radius: 5px; color: #00d7ff; text-decoration: none; font-size: 1.2em;">
+                    ➡️ LEVEL 10-A KEÇ
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentTerminal = 'cmd';
+        let decodedData = '';
+        let foundFlag = false;
+        let commandHistory = [];
+        let historyIndex = -1;
+
+        const base64Content = `U3lzdGVtIEJhY2t1cCBEYXRhDQpTZXJ2ZXI6IElUX0tBRkVEUkFfU1ZSXzAxDQpEYXRlOiAyMDI0LTEwLTE1DQoNCltDT05GSURFTlRJQUxdDQoNCkFkbWluIFBhc3N3b3JkOiBJVF9BZG1pbjIwMjQhDQpEYXRhYmFzZSBLZXk6IERCXzEyMzQ1Njc4OTANCg0KW0hJRERFTl9GTEFHXQ0KRkxBR3tXSU5ET1dTX0ZPUkVOU0lDU19NQVNURVJfMjAyNH0NCg0KW1NFQ1JFVF9LRVldDQpGT1JFTlNJQ1NfV0lORE9XU19LRVlfOTk5DQoNCkJhY2t1cCBDb21wbGV0ZWQgU3VjY2Vzc2Z1bGx5Lg==`;
+
+        const terminalInput = document.getElementById('terminal-input');
+        const terminalBody = document.getElementById('terminal-body');
+
+        // Enter key handler
+        terminalInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                const command = this.value.trim();
+                if (command) {
+                    executeCommand(command);
+                    commandHistory.push(command);
+                    historyIndex = commandHistory.length;
+                    this.value = '';
+                }
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (historyIndex > 0) {
+                    historyIndex--;
+                    this.value = commandHistory[historyIndex];
+                }
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (historyIndex < commandHistory.length - 1) {
+                    historyIndex++;
+                    this.value = commandHistory[historyIndex];
+                } else {
+                    historyIndex = commandHistory.length;
+                    this.value = '';
+                }
+            }
+        });
+
+        function switchTerminal(type) {
+            currentTerminal = type;
+            const tabs = document.querySelectorAll('.terminal-tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+
+            const prompt = document.getElementById('terminal-prompt');
+            if (type === 'cmd') {
+                prompt.textContent = 'C:\\Evidence>';
+                document.getElementById('cmd-hints').style.display = 'block';
+                document.getElementById('ps-hints').style.display = 'none';
+            } else {
+                prompt.textContent = 'PS C:\\Evidence>';
+                document.getElementById('cmd-hints').style.display = 'none';
+                document.getElementById('ps-hints').style.display = 'block';
+            }
+
+            addOutput(`\n<span class="warning-text">Switched to ${type === 'cmd' ? 'CMD' : 'PowerShell'} mode</span>\n`);
+        }
+
+        function addOutput(text) {
+            const outputDiv = document.createElement('div');
+            outputDiv.className = 'terminal-output';
+            outputDiv.innerHTML = text;
+
+            const inputLine = terminalBody.querySelector('.terminal-input-line');
+            terminalBody.insertBefore(outputDiv, inputLine);
+            terminalBody.scrollTop = terminalBody.scrollHeight;
+        }
+
+        function executeCommand(cmd) {
+            const prompt = currentTerminal === 'cmd' ? 'C:\\Evidence>' : 'PS C:\\Evidence>';
+            addOutput(`<span class="terminal-prompt">${prompt}</span> ${cmd}`);
+
+            const lowerCmd = cmd.toLowerCase().trim();
+
+            // Help commands
+            if (lowerCmd === 'help' || lowerCmd === 'get-help') {
+                showHelp();
+            }
+            // Clear screen
+            else if (lowerCmd === 'clear' || lowerCmd === 'cls' || lowerCmd === 'clear-host') {
+                clearTerminal();
+            }
+            // Dir / Get-ChildItem
+            else if (lowerCmd.includes('dir') || lowerCmd.includes('get-childitem')) {
+                runDir();
+            }
+            // Type / Get-Content
+            else if (lowerCmd.includes('type secret_data.txt') || lowerCmd.includes('get-content secret_data.txt')) {
+                runType();
+            }
+            // Certutil hash
+            else if (lowerCmd.includes('certutil -hashfile')) {
+                runHash(cmd);
+            }
+            // Certutil decode
+            else if (lowerCmd.includes('certutil -decode')) {
+                runDecode();
+            }
+            // Type decoded
+            else if (lowerCmd.includes('type decoded.txt') || lowerCmd.includes('get-content decoded.txt')) {
+                showDecoded();
+            }
+            // Findstr / Select-String
+            else if (lowerCmd.includes('findstr') || lowerCmd.includes('select-string')) {
+                runSearch(cmd);
+            }
+            // PowerShell Base64 decode
+            else if (lowerCmd.includes('frombase64string') || lowerCmd.includes('convert')) {
+                runPowerShellDecode();
+            }
+            // Get-FileHash
+            else if (lowerCmd.includes('get-filehash')) {
+                runGetFileHash(cmd);
+            }
+            else {
+                addOutput(`<span class="error-text">'${cmd}' is not recognized as an internal or external command.</span>`);
+            }
+        }
+
+        function showHelp() {
+            if (currentTerminal === 'cmd') {
+                addOutput(`<span class="success-text">Available CMD Commands:</span>
+  dir secret_data.txt          - Show file information
+  type secret_data.txt         - Display file content
+  certutil -hashfile [file] MD5 - Calculate hash
+  certutil -decode [in] [out]  - Decode Base64
+  findstr /i "text" [file]     - Search for text
+  clear / cls                  - Clear screen`);
+            } else {
+                addOutput(`<span class="success-text">Available PowerShell Commands:</span>
+  Get-ChildItem secret_data.txt    - Show file info
+  Get-Content secret_data.txt      - Read file
+  Get-FileHash -Algorithm MD5      - Calculate hash
+  [Convert]::FromBase64String()    - Decode Base64
+  Clear-Host                       - Clear screen`);
+            }
+        }
+
+        function clearTerminal() {
+            const outputs = terminalBody.querySelectorAll('.terminal-output');
+            outputs.forEach(output => output.remove());
+        }
+
+        function runDir() {
+            addOutput(` Volume in drive C has no label.
+ Directory of C:\\Evidence
+
+10/15/2024  02:32 PM             1,247 secret_data.txt
+               1 File(s)          1,247 bytes`);
+        }
+
+        function runType() {
+            addOutput(`<span class="warning-text">${base64Content}</span>
+
+<span class="warning-text">⚠️ File is Base64 encoded. Use certutil -decode to decrypt.</span>`);
+        }
+
+        function runHash(cmd) {
+            if (cmd.includes('MD5')) {
+                addOutput(`MD5 hash of secret_data.txt:
+<span class="success-text">a7f3e2c9b8d1a6f5e4d3c2b1a0f9e8d7</span>
+CertUtil: -hashfile command completed successfully.`);
+            } else {
+                addOutput(`SHA256 hash of secret_data.txt:
+<span class="success-text">3f4e5d6c7b8a9f0e1d2c3b4a5f6e7d8c9b0a1f2e3d4c5b6a7f8e9d0c1b2a3f4e5d6</span>
+CertUtil: -hashfile command completed successfully.`);
+            }
+        }
+
+        function runDecode() {
+            try {
+                decodedData = atob(base64Content);
+                addOutput(`Input Length = 1247
+Output Length = 935
+CertUtil: -decode command completed successfully.
+
+<span class="success-text">✓ File decoded successfully: decoded.txt created</span>
+<span class="warning-text">💡 Use "type decoded.txt" to view content</span>`);
+            } catch(e) {
+                addOutput(`<span class="error-text">Error decoding Base64</span>`);
+            }
+        }
+
+        function showDecoded() {
+            if (!decodedData) {
+                decodedData = atob(base64Content);
+            }
+            addOutput(`<span class="success-text">${decodedData.replace(/\n/g, '<br>')}</span>
+
+<span class="warning-text">💡 Use findstr to search for FLAG</span>`);
+        }
+
+        function runSearch(cmd) {
+            if (!decodedData) {
+                decodedData = atob(base64Content);
+            }
+
+            if (cmd.toLowerCase().includes('flag')) {
+                const lines = decodedData.split('\n');
+                const flagLine = lines.find(line => line.includes('FLAG'));
+                addOutput(`<span class="success-text">${flagLine}</span>
+
+<span class="warning-text">🎯 FLAG FOUND!</span>`);
+
+                if (!foundFlag) {
+                    foundFlag = true;
+                    setTimeout(showFlagFound, 1000);
+                }
+            } else if (cmd.toLowerCase().includes('key')) {
+                addOutput(`<span class="success-text">FORENSICS_WINDOWS_KEY_999</span>`);
+            } else {
+                addOutput(`<span class="warning-text">No matches found</span>`);
+            }
+        }
+
+        function runPowerShellDecode() {
+            if (!decodedData) {
+                decodedData = atob(base64Content);
+            }
+            addOutput(`<span class="success-text">${decodedData.replace(/\n/g, '<br>')}</span>
+
+<span class="warning-text">💡 Base64 decoded successfully!</span>`);
+        }
+
+        function runGetFileHash(cmd) {
+            if (cmd.includes('MD5')) {
+                addOutput(`Algorithm       Hash                                Path
+---------       ----                                ----
+MD5             <span class="success-text">A7F3E2C9B8D1A6F5E4D3C2B1A0F9E8D7</span>    C:\\Evidence\\secret_data.txt`);
+            } else {
+                addOutput(`Algorithm       Hash                                                                   Path
+---------       ----                                                                   ----
+SHA256          <span class="success-text">3F4E5D6C7B8A9F0E1D2C3B4A5F6E7D8C9B0A1F2E3D4C5B6A7F8E9D0C1B2A3F4E5D6</span>     C:\\Evidence\\secret_data.txt`);
+            }
+        }
+
+        function showFlagFound() {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: rgba(0, 120, 215, 0.95);
+                color: #fff;
+                padding: 40px 60px;
+                border-radius: 15px;
+                font-size: 1.5em;
+                font-weight: bold;
+                z-index: 10000;
+                text-align: center;
+                border: 3px solid #ffff00;
+            `;
+            notification.innerHTML = `
+                🎉 FLAG DECODED! 🎉<br>
+                <button onclick="this.parentElement.remove(); claimWindowsFlag()" style="margin-top: 20px; font-size: 0.7em; padding: 15px 30px; background: #00ff00; color: #000; border: none; border-radius: 5px; cursor: pointer;">
+                    🏆 CLAIM FLAG
+                </button>
+            `;
+            document.body.appendChild(notification);
+        }
+
+        function claimWindowsFlag() {
+            // Award points
+            if (window.CTF) {
+                window.CTF.completeChallenge(9);
+            }
+
+            document.getElementById('final-section').style.display = 'block';
+            document.getElementById('final-section').scrollIntoView({behavior: 'smooth'});
+        }
+
+        // Auto-focus on input
+        terminalBody.addEventListener('click', () => {
+            terminalInput.focus();
+        });
+    </script>
+</body>
+</html>

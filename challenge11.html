@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Level 11 - Wireless Attack</title>
+    <script src="scoring.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Consolas', 'Courier New', monospace;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            color: #00ff00;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 2px solid #00ff00;
+            margin-bottom: 30px;
+        }
+        h1 {
+            font-size: 2.5em;
+            text-shadow: 0 0 10px #00ff00;
+            margin-bottom: 10px;
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #00ff00;
+            text-decoration: none;
+            padding: 10px 20px;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        .back-link:hover {
+            background: rgba(0, 255, 0, 0.1);
+            transform: translateX(-5px);
+        }
+        .info-box {
+            background: rgba(255, 0, 0, 0.1);
+            border-left: 4px solid #ff0000;
+            padding: 20px;
+            margin: 20px 0;
+            color: #ff6666;
+        }
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 20px;
+            margin-top: 30px;
+        }
+        .terminal-container {
+            background: #0c0c0c;
+            border: 2px solid #00ff00;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        .terminal-header {
+            background: #00ff00;
+            color: #000;
+            padding: 10px 15px;
+            font-weight: bold;
+        }
+        .terminal-body {
+            background: #0c0c0c;
+            padding: 20px;
+            min-height: 500px;
+            max-height: 600px;
+            overflow-y: auto;
+            font-family: 'Consolas', monospace;
+            font-size: 0.95em;
+        }
+        .terminal-output {
+            color: #c0c0c0;
+            margin-bottom: 10px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .terminal-input-line {
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+        }
+        .terminal-prompt {
+            color: #00ff00;
+            margin-right: 10px;
+            white-space: nowrap;
+        }
+        .terminal-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-family: 'Consolas', monospace;
+            font-size: 0.95em;
+            outline: none;
+        }
+        .success-text {
+            color: #00ff00;
+        }
+        .error-text {
+            color: #ff0000;
+        }
+        .warning-text {
+            color: #ffff00;
+        }
+        .info-text {
+            color: #00d7ff;
+        }
+        .network-info {
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid #00ff00;
+            border-radius: 5px;
+            padding: 20px;
+        }
+        .network-item {
+            background: rgba(255, 0, 0, 0.1);
+            border-left: 3px solid #ff0000;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 3px;
+        }
+        .evidence-box {
+            background: rgba(255, 255, 0, 0.1);
+            border: 2px solid #ffff00;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .pcap-data {
+            background: #000;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.85em;
+            color: #00ff00;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .final-section {
+            display: none;
+            background: linear-gradient(135deg, rgba(0, 255, 0, 0.1) 0%, rgba(255, 0, 0, 0.1) 100%);
+            border: 3px solid #00ff00;
+            border-radius: 15px;
+            padding: 40px;
+            margin-top: 40px;
+            text-align: center;
+        }
+        .flag-display {
+            background: #000;
+            color: #ffff00;
+            font-size: 1.8em;
+            padding: 30px;
+            border-radius: 10px;
+            margin: 30px 0;
+            text-shadow: 0 0 10px #ffff00;
+            border: 2px solid #ffff00;
+        }
+        code {
+            background: rgba(0, 255, 0, 0.2);
+            color: #00ff00;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Consolas', monospace;
+        }
+        @media (max-width: 1200px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-link">← Əsas səhifəyə qayıt</a>
+
+        <header>
+            <h1>📡 LEVEL 11: WIRELESS ATTACK</h1>
+            <p style="color: #ff0000;">⚡ WiFi Hacking & WPA2 Cracking! ⚡</p>
+        </header>
+
+        <div class="info-box">
+            📋 <strong>SCENARIO:</strong> IT Kafedra-nın WiFi şəbəkəsinə icazəsiz giriş cəhdi aşkarlandı!<br>
+            Capture edilmiş WPA2 handshake packet-ini analiz edərək şəbəkə parolunu tap!<br>
+            <strong>Target Network: IT_KAFEDRA_WIFI</strong>
+        </div>
+
+        <div class="main-grid">
+            <!-- TERMINAL -->
+            <div class="terminal-container">
+                <div class="terminal-header">🐧 Kali Linux Terminal - Wireless Attack Tools</div>
+                <div class="terminal-body" id="terminal-body">
+                    <div class="terminal-output">Kali Linux 2024.1 (Rolling)
+root@kali:~#
+
+<span class="success-text">WiFi Adapter: wlan0 (Monitor Mode Enabled)</span>
+<span class="success-text">Handshake File: /root/captures/handshake.cap</span>
+</div>
+                    <div class="terminal-input-line">
+                        <span class="terminal-prompt" id="terminal-prompt">root@kali:~#</span>
+                        <input type="text" class="terminal-input" id="terminal-input" autofocus>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NETWORK INFO SIDEBAR -->
+            <div class="network-info">
+                <h3 style="color: #00ff00; margin-bottom: 15px;">📡 TARGET NETWORK</h3>
+
+                <div class="network-item">
+                    <div style="color: #ff0000; font-weight: bold; margin-bottom: 10px;">
+                        🎯 IT_KAFEDRA_WIFI
+                    </div>
+                    <div style="color: #aaffaa; font-size: 0.9em; line-height: 1.8;">
+                        <strong>BSSID:</strong> 00:14:6C:7E:40:80<br>
+                        <strong>Channel:</strong> 6<br>
+                        <strong>Encryption:</strong> WPA2-PSK<br>
+                        <strong>Signal:</strong> -45 dBm (Excellent)<br>
+                        <strong>Clients:</strong> 12 connected<br>
+                        <strong>Status:</strong> <span style="color: #ff0000;">Handshake Captured ✓</span>
+                    </div>
+                </div>
+
+                <div class="evidence-box">
+                    <strong style="color: #ffff00;">📁 CAPTURED FILES:</strong>
+                    <div style="color: #aaffaa; margin-top: 10px; font-size: 0.9em;">
+                        📄 handshake.cap (24.7 KB)<br>
+                        📄 wordlist.txt (Common passwords)<br>
+                        <span style="color: #00ff00;">✓ Valid WPA2 Handshake</span>
+                    </div>
+                    <div class="pcap-data">
+Frame 1: EAPOL Message 1/4
+Frame 2: EAPOL Message 2/4
+Frame 3: EAPOL Message 3/4
+Frame 4: EAPOL Message 4/4
+
+Client: 94:65:2D:8F:1C:3A
+AP: 00:14:6C:7E:40:80
+                    </div>
+                </div>
+
+                <div style="background: rgba(255, 0, 0, 0.1); border: 2px solid #ff0000; border-radius: 5px; padding: 15px; margin: 15px 0;">
+                    <strong style="color: #ff0000;">⚠️ OBJECTIVE:</strong>
+                    <div style="color: #ffaa00; margin-top: 10px; font-size: 0.95em;">
+                        WPA2 handshake-dən<br>
+                        WiFi parolunu crack et!
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="final-section" id="final-section">
+            <h2 style="color: #00ff00; font-size: 2.5em; margin-bottom: 20px;">
+                🎉 NETWORK COMPROMISED! 🎉
+            </h2>
+            <p style="color: #00ff00; font-size: 1.3em; line-height: 1.8;">
+                WPA2 parolunu uğurla crack etdiniz!<br>
+                WiFi şəbəkəsinə giriş əldə edildi!
+            </p>
+
+            <div class="flag-display">
+                🚩 NETWORK FLAG CAPTURED!<br>
+                <div style="margin-top: 15px; font-size: 0.9em;">
+                    FLAG{WIRELESS_HACKING_MASTER_2024}
+                </div>
+            </div>
+
+            <div style="background: rgba(0, 255, 0, 0.2); border-left: 4px solid #00ff00; padding: 20px; border-radius: 5px; margin: 30px 0; text-align: left;">
+                <div style="color: #ffff00; font-size: 1.2em; margin-bottom: 10px;">
+                    🔑 WiFi Password Cracked
+                </div>
+                <div style="color: #00ff00; font-size: 1.1em;" id="cracked-password">
+                    WIFI_KEY_2024
+                </div>
+            </div>
+
+            <div style="background: rgba(0, 255, 0, 0.1); border: 2px solid #00ff00; border-radius: 5px; padding: 20px; margin: 20px 0; text-align: left;">
+                <strong style="color: #00ff00;">🏆 +450 XAL ƏLDƏ ETDİNİZ!</strong>
+                <div style="color: #aaffaa; margin-top: 10px;">
+                    Wireless Attack challenge-ini uğurla tamamladınız!
+                </div>
+            </div>
+
+            <div style="margin-top: 40px;">
+                <a href="index.html" style="display: inline-block; padding: 15px 40px; background: rgba(0, 255, 0, 0.3); border: 2px solid #00ff00; border-radius: 5px; color: #00ff00; text-decoration: none; font-size: 1.2em;">
+                    🏠 ƏSA SƏHİFƏYƏ QAYIT
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let foundFlag = false;
+        let commandHistory = [];
+        let historyIndex = -1;
+        let handshakeVerified = false;
+        let crackedPassword = '';
+
+        const terminalInput = document.getElementById('terminal-input');
+        const terminalBody = document.getElementById('terminal-body');
+
+        // Wordlist of common passwords
+        const wordlist = [
+            'password', '123456', '12345678', 'qwerty', 'abc123',
+            'kafedra123', 'admin123', 'wifi2024', 'network123',
+            'WIFI_KEY_2024', 'it_admin', 'university', 'student123'
+        ];
+
+        // Correct password
+        const correctPassword = 'WIFI_KEY_2024';
+
+        // Enter key handler
+        terminalInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                const command = this.value.trim();
+                if (command) {
+                    executeCommand(command);
+                    commandHistory.push(command);
+                    historyIndex = commandHistory.length;
+                    this.value = '';
+                }
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (historyIndex > 0) {
+                    historyIndex--;
+                    this.value = commandHistory[historyIndex];
+                }
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (historyIndex < commandHistory.length - 1) {
+                    historyIndex++;
+                    this.value = commandHistory[historyIndex];
+                } else {
+                    historyIndex = commandHistory.length;
+                    this.value = '';
+                }
+            }
+        });
+
+        function addOutput(text) {
+            const outputDiv = document.createElement('div');
+            outputDiv.className = 'terminal-output';
+            outputDiv.innerHTML = text;
+
+            const inputLine = terminalBody.querySelector('.terminal-input-line');
+            terminalBody.insertBefore(outputDiv, inputLine);
+            terminalBody.scrollTop = terminalBody.scrollHeight;
+        }
+
+        function executeCommand(cmd) {
+            addOutput(`<span class="terminal-prompt">root@kali:~#</span> ${cmd}`);
+
+            const lowerCmd = cmd.toLowerCase().trim();
+
+            // Clear screen
+            if (lowerCmd === 'clear' || lowerCmd === 'cls') {
+                clearTerminal();
+            }
+            // Verify handshake
+            else if (lowerCmd.includes('aircrack-ng') && lowerCmd.includes('handshake')) {
+                verifyHandshake();
+            }
+            // List captured files
+            else if (lowerCmd.includes('ls') || lowerCmd.includes('dir')) {
+                listFiles();
+            }
+            // View handshake info
+            else if (lowerCmd.includes('tshark') || lowerCmd.includes('tcpdump')) {
+                showHandshakeInfo();
+            }
+            // Crack with wordlist
+            else if (lowerCmd.includes('aircrack-ng') && lowerCmd.includes('wordlist')) {
+                crackWithWordlist();
+            }
+            // Hashcat
+            else if (lowerCmd.includes('hashcat')) {
+                runHashcat();
+            }
+            // Airodump
+            else if (lowerCmd.includes('airodump')) {
+                runAirodump();
+            }
+            else {
+                addOutput(`<span class="error-text">${cmd}: command not found</span>`);
+            }
+        }
+
+        function clearTerminal() {
+            const outputs = terminalBody.querySelectorAll('.terminal-output');
+            outputs.forEach(output => output.remove());
+        }
+
+        function listFiles() {
+            addOutput(`<span class="success-text">Files in /root/captures/:</span>
+total 28K
+-rw-r--r-- 1 root root  24K Oct 29 15:45 handshake.cap
+-rw-r--r-- 1 root root 2.1K Oct 29 14:30 wordlist.txt
+-rw-r--r-- 1 root root  156 Oct 29 15:50 network_info.txt`);
+        }
+
+        function verifyHandshake() {
+            addOutput(`<span class="info-text">Opening handshake.cap</span>
+Reading packets, please wait...
+
+<span class="success-text">                         Aircrack-ng 1.7</span>
+
+      [00:00:01] Analyzing capture file...
+      [00:00:02] Reading EAPOL frames...
+
+<span class="success-text">      1 handshake found:</span>
+
+      BSSID                 ESSID              Encryption
+      ─────────────────────────────────────────────────────
+      00:14:6C:7E:40:80     IT_KAFEDRA_WIFI    WPA2-PSK
+
+<span class="success-text">✓ Valid WPA2 handshake detected!</span>`);
+            handshakeVerified = true;
+        }
+
+        function showHandshakeInfo() {
+            addOutput(`<span class="info-text">Packet Analysis - handshake.cap:</span>
+
+Frame 1: EAPOL Message 1/4 (ANonce)
+  Source: 00:14:6C:7E:40:80 (AP)
+  Dest: 94:65:2D:8F:1C:3A (Client)
+
+Frame 2: EAPOL Message 2/4 (SNonce + MIC)
+  Source: 94:65:2D:8F:1C:3A (Client)
+  Dest: 00:14:6C:7E:40:80 (AP)
+
+Frame 3: EAPOL Message 3/4 (GTK)
+  Source: 00:14:6C:7E:40:80 (AP)
+  Dest: 94:65:2D:8F:1C:3A (Client)
+
+Frame 4: EAPOL Message 4/4 (ACK)
+  Source: 94:65:2D:8F:1C:3A (Client)
+  Dest: 00:14:6C:7E:40:80 (AP)
+
+<span class="success-text">Complete 4-way handshake captured</span>`);
+        }
+
+        function crackWithWordlist() {
+            if (!handshakeVerified) {
+                addOutput(`<span class="error-text">Error: Please verify handshake first</span>`);
+                return;
+            }
+
+            addOutput(`<span class="info-text">Starting dictionary attack...</span>
+
+                         Aircrack-ng 1.7
+
+      [00:00:00] 1/1 keys tested (1234.56 k/s)
+
+      Time left: 0 seconds                               12.50%
+
+      Current passphrase: password
+                          123456
+                          12345678
+                          qwerty
+                          abc123
+                          kafedra123
+                          admin123
+                          wifi2024
+                          network123
+                          <span class="success-text">WIFI_KEY_2024</span>
+
+<span class="success-text">      KEY FOUND! [ WIFI_KEY_2024 ]</span>
+
+
+      Master Key     : CD 69 0D 11 8E 9C 42 B8 91 73 9A 23 45 C2 88 FA
+                       9B 12 34 56 78 9A BC DE F0 12 34 56 78 9A BC DE
+
+      Transient Key  : 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+                       00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+                       00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+                       00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+
+      EAPOL HMAC     : D8 7B 9C 4F 2E 1A 6D 8B 3C 5F 0E 9A 7B 6D 4C 2A
+`);
+
+            crackedPassword = correctPassword;
+            setTimeout(() => {
+                if (!foundFlag) {
+                    foundFlag = true;
+                    showFlagFound();
+                }
+            }, 1000);
+        }
+
+        function runHashcat() {
+            addOutput(`<span class="info-text">Hashcat GPU Cracking...</span>
+
+hashcat (v6.2.6) starting in dictionary attack mode
+
+OpenCL Info:
+  Platform #1: NVIDIA Corporation
+    Device #1: NVIDIA GeForce RTX 3080
+
+Hash-mode was not specified with -m. Attempting to auto-detect...
+Detected hash-type: WPA-EAPOL-PBKDF2 (2500)
+
+<span class="error-text">Error: Incorrect usage. Check hashcat documentation.</span>`);
+        }
+
+        function runAirodump() {
+            addOutput(`<span class="success-text">CH  6 ][ Elapsed: 12 s ]
+
+ BSSID              PWR  Beacons  #Data  CH  MB   ENC  CIPHER AUTH ESSID
+
+ 00:14:6C:7E:40:80  -45       89    324   6  54e  WPA2 CCMP   PSK  IT_KAFEDRA_WIFI
+ A4:B2:C3:D4:E5:F6  -67       12     45  11  54e  WPA2 CCMP   PSK  Guest_Network
+ B8:C9:D0:E1:F2:03  -82        5      2   1  54e  WPA  TKIP   PSK  Old_Router
+
+ BSSID              STATION            PWR   Rate    Lost  Packets  Notes
+
+ 00:14:6C:7E:40:80  94:65:2D:8F:1C:3A  -42    0e- 1e     0      156  <span class="success-text">EAPOL</span></span>`);
+        }
+
+        function showFlagFound() {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: rgba(0, 255, 0, 0.95);
+                color: #000;
+                padding: 40px 60px;
+                border-radius: 15px;
+                font-size: 1.5em;
+                font-weight: bold;
+                z-index: 10000;
+                text-align: center;
+                border: 3px solid #ffff00;
+            `;
+            notification.innerHTML = `
+                🎉 PASSWORD CRACKED! 🎉<br>
+                <div style="margin: 20px 0; color: #ff0000;">WiFi Key: ${crackedPassword}</div>
+                <button onclick="this.parentElement.remove(); claimWirelessFlag()" style="margin-top: 20px; font-size: 0.7em; padding: 15px 30px; background: #000; color: #00ff00; border: 2px solid #00ff00; border-radius: 5px; cursor: pointer;">
+                    🏆 CONNECT TO NETWORK
+                </button>
+            `;
+            document.body.appendChild(notification);
+        }
+
+        function claimWirelessFlag() {
+            // Award points
+            if (window.CTF) {
+                window.CTF.completeChallenge(11);
+            }
+
+            document.getElementById('cracked-password').textContent = crackedPassword;
+            document.getElementById('final-section').style.display = 'block';
+            document.getElementById('final-section').scrollIntoView({behavior: 'smooth'});
+        }
+
+        // Auto-focus on input
+        terminalBody.addEventListener('click', () => {
+            terminalInput.focus();
+        });
+
+        // Check auth
+        window.addEventListener('load', function() {
+            const user = window.CTF?.checkAuth();
+            if (!user) {
+                alert('⚠️ Əvvəlcə giriş etməlisiniz!');
+                window.location.href = 'login.html';
+            }
+        });
+    </script>
+</body>
+</html>

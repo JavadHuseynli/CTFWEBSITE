@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Level 2 - Komanda İcra Sistemi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            color: #00ff00;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 2px solid #00ff00;
+            margin-bottom: 30px;
+        }
+        h1 {
+            font-size: 2.5em;
+            text-shadow: 0 0 10px #00ff00;
+            margin-bottom: 10px;
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #00ff00;
+            text-decoration: none;
+            padding: 10px 20px;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        .back-link:hover {
+            background: rgba(0, 255, 0, 0.1);
+            transform: translateX(-5px);
+        }
+        .auth-section {
+            background: rgba(255, 0, 0, 0.05);
+            border: 2px solid #ff0000;
+            border-radius: 10px;
+            padding: 40px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .auth-title {
+            color: #ff0000;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            background: #000;
+            color: #00ff00;
+            border: 2px solid #00ff00;
+            border-radius: 5px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 1em;
+            margin-bottom: 20px;
+        }
+        button {
+            width: 100%;
+            background: rgba(0, 255, 0, 0.1);
+            color: #00ff00;
+            border: 2px solid #00ff00;
+            padding: 15px;
+            font-size: 1.1em;
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background: rgba(0, 255, 0, 0.2);
+            box-shadow: 0 0 15px #00ff00;
+        }
+        .terminal-section {
+            display: none;
+            background: rgba(0, 255, 0, 0.05);
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            padding: 30px;
+            margin-top: 30px;
+        }
+        .terminal-header {
+            color: #ff0000;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .terminal {
+            background: #000;
+            border: 2px solid #00ff00;
+            border-radius: 5px;
+            padding: 20px;
+            min-height: 400px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        .terminal-output {
+            margin-bottom: 20px;
+        }
+        .terminal-line {
+            margin: 5px 0;
+            line-height: 1.6;
+        }
+        .terminal-line.command {
+            color: #00ff00;
+        }
+        .terminal-line.output {
+            color: #aaffaa;
+        }
+        .terminal-line.error {
+            color: #ff0000;
+        }
+        .terminal-line.success {
+            color: #ffff00;
+        }
+        .terminal-input-line {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .terminal-prompt {
+            color: #ff0000;
+        }
+        #command-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            font-size: 1em;
+            outline: none;
+        }
+        .hint {
+            background: rgba(255, 255, 0, 0.05);
+            border-left: 4px solid #ffff00;
+            padding: 15px;
+            margin: 20px 0;
+            color: #ffff00;
+        }
+        .error-message {
+            background: rgba(255, 0, 0, 0.1);
+            border: 2px solid #ff0000;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-link">← Əsas səhifəyə qayıt</a>
+
+        <header>
+            <h1>💻 LEVEL 2: KOMANDA İCRA SİSTEMİ</h1>
+            <p style="color: #ff0000;">⚡ Terminal sistemə giriş üçün SECRET KEY lazımdır! ⚡</p>
+        </header>
+
+        <div class="auth-section" id="auth-section">
+            <div class="auth-title">🔐 AUTENTİFİKASİYA</div>
+
+            <div class="hint">
+                💡 <strong>Xatırlatma:</strong> SECRET KEY-i Level 1-dən almalısan! İkinci faylı dekript et.
+            </div>
+
+            <label for="secret-key" style="display: block; margin-bottom: 10px; color: #00ff00;">Secret Key daxil et:</label>
+            <input type="password" id="secret-key" placeholder="SECRET_KEY: HACKER****DEFENSE">
+
+            <button onclick="authenticate()">🚀 GİRİŞ ET</button>
+
+            <div id="auth-error" class="error-message"></div>
+        </div>
+
+        <div class="terminal-section" id="terminal-section">
+            <div class="terminal-header">💻 KOMANDA TERMİNALI AKTİV</div>
+
+            <div class="hint">
+                💡 <strong>İpucu:</strong> Əmrləri sına: <code>ls</code>, <code>cat</code>, <code>pwd</code>, <code>find</code>, <code>help</code>
+            </div>
+
+            <div class="terminal" id="terminal">
+                <div class="terminal-output" id="terminal-output">
+                    <div class="terminal-line success">✅ Autentifikasiya uğurlu! Terminal sistemə xoş gəldiniz!</div>
+                    <div class="terminal-line output">Sistem versiyası: CTF Terminal v2.0</div>
+                    <div class="terminal-line output">Hazırkı istifadəçi: hacker</div>
+                    <div class="terminal-line output">─────────────────────────────────────</div>
+                    <div class="terminal-line">Kömək almaq üçün <span style="color: #ffff00;">help</span> yazın</div>
+                    <div class="terminal-line output">─────────────────────────────────────</div>
+                </div>
+
+                <div class="terminal-input-line">
+                    <span class="terminal-prompt">hacker@ctf:~$</span>
+                    <input type="text" id="command-input" autofocus>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const SECRET_KEY = "SECRET_KEY: HACKER8877DEFENSE";
+        let authenticated = false;
+        let authToken = "";
+
+        const fileSystem = {
+            '/': ['home', 'etc', 'var', '.hidden'],
+            '/home': ['hacker', 'admin'],
+            '/home/hacker': ['documents', 'downloads', 'Desktop'],
+            '/home/hacker/documents': ['readme.txt', 'notes.txt'],
+            '/home/hacker/downloads': ['data.txt'],
+            '/home/admin': ['confidential'],
+            '/home/admin/confidential': ['flag.txt'],
+            '/.hidden': ['secret_info.txt'],
+            '/etc': ['config.conf'],
+            '/var': ['log']
+        };
+
+        const fileContents = {
+            '/home/hacker/documents/readme.txt': 'Terminal sistemə xoş gəldiniz!\nBayrağı tapmaq üçün sistemi araşdırın.',
+            '/home/hacker/documents/notes.txt': 'İpucu: Gizli fayllar üçün .hidden direktoriyasına bax.\nAdmin qovluğunda maraqlı şeylər ola bilər...',
+            '/home/hacker/downloads/data.txt': 'Bu faylda heç nə maraqlı yoxdur.',
+            '/.hidden/secret_info.txt': 'Admin parolu: admin_pass_2024\nBu parol Level 3 üçün lazım olacaq!',
+            '/home/admin/confidential/flag.txt': '🎯 TƏBRIKLƏR!\n\nBayraq: FLAG{COMMAND_EXECUTION_MASTER_2024}\n\nİndi Level 3-ə keç!\nAuth Token: ' + btoa('HACKER8877DEFENSE'),
+            '/etc/config.conf': 'System Config:\nServer: localhost:3000\nAuth: enabled'
+        };
+
+        let currentPath = '/home/hacker';
+
+        function authenticate() {
+            const key = document.getElementById('secret-key').value;
+            const errorDiv = document.getElementById('auth-error');
+
+            if (key === SECRET_KEY) {
+                authenticated = true;
+                authToken = btoa(SECRET_KEY);
+                document.getElementById('auth-section').style.display = 'none';
+                document.getElementById('terminal-section').style.display = 'block';
+                document.getElementById('command-input').focus();
+            } else {
+                errorDiv.style.display = 'block';
+                errorDiv.innerHTML = '❌ Yanlış SECRET KEY! Level 1-dən düzgün açarı götür.';
+            }
+        }
+
+        function executeCommand(cmd) {
+            const output = document.getElementById('terminal-output');
+            const parts = cmd.trim().split(' ');
+            const command = parts[0];
+            const args = parts.slice(1);
+
+            // Show command
+            output.innerHTML += `<div class="terminal-line command">hacker@ctf:${currentPath}$ ${cmd}</div>`;
+
+            let result = '';
+
+            switch(command) {
+                case 'help':
+                    result = `<div class="terminal-line output">Mövcud əmrlər:</div>
+                              <div class="terminal-line output">  ls [path]     - faylları göstər</div>
+                              <div class="terminal-line output">  cd [path]     - direktoriyanı dəyiş</div>
+                              <div class="terminal-line output">  cat [file]    - fayl məzmununu oxu</div>
+                              <div class="terminal-line output">  pwd           - cari direktoriyanı göstər</div>
+                              <div class="terminal-line output">  find [name]   - fayl axtar</div>
+                              <div class="terminal-line output">  whoami        - istifadəçi adını göstər</div>
+                              <div class="terminal-line output">  clear         - ekranı təmizlə</div>`;
+                    break;
+
+                case 'ls':
+                    const lsPath = args[0] ? (args[0].startsWith('/') ? args[0] : currentPath + '/' + args[0]) : currentPath;
+                    if (fileSystem[lsPath]) {
+                        result = `<div class="terminal-line output">${fileSystem[lsPath].join('  ')}</div>`;
+                    } else {
+                        result = `<div class="terminal-line error">ls: ${lsPath}: No such file or directory</div>`;
+                    }
+                    break;
+
+                case 'cd':
+                    if (!args[0]) {
+                        currentPath = '/home/hacker';
+                        result = '';
+                    } else if (args[0] === '..') {
+                        const parts = currentPath.split('/').filter(p => p);
+                        parts.pop();
+                        currentPath = '/' + parts.join('/');
+                        if (currentPath === '/') currentPath = '/';
+                        result = '';
+                    } else {
+                        const newPath = args[0].startsWith('/') ? args[0] : currentPath + '/' + args[0];
+                        if (fileSystem[newPath]) {
+                            currentPath = newPath;
+                            result = '';
+                        } else {
+                            result = `<div class="terminal-line error">cd: ${newPath}: No such directory</div>`;
+                        }
+                    }
+                    break;
+
+                case 'cat':
+                    if (!args[0]) {
+                        result = `<div class="terminal-line error">cat: fayl adı göstərilməyib</div>`;
+                    } else {
+                        const filePath = args[0].startsWith('/') ? args[0] : currentPath + '/' + args[0];
+                        if (fileContents[filePath]) {
+                            const content = fileContents[filePath].split('\n').map(line =>
+                                `<div class="terminal-line success">${line}</div>`
+                            ).join('');
+                            result = content;
+                        } else {
+                            result = `<div class="terminal-line error">cat: ${filePath}: No such file</div>`;
+                        }
+                    }
+                    break;
+
+                case 'pwd':
+                    result = `<div class="terminal-line output">${currentPath}</div>`;
+                    break;
+
+                case 'find':
+                    if (!args[0]) {
+                        result = `<div class="terminal-line error">find: fayl adı göstərilməyib</div>`;
+                    } else {
+                        const searchName = args[0];
+                        const found = [];
+                        for (let path in fileSystem) {
+                            if (fileSystem[path].includes(searchName)) {
+                                found.push(path + '/' + searchName);
+                            }
+                        }
+                        if (found.length > 0) {
+                            result = found.map(f => `<div class="terminal-line output">${f}</div>`).join('');
+                        } else {
+                            result = `<div class="terminal-line error">find: '${searchName}' tapılmadı</div>`;
+                        }
+                    }
+                    break;
+
+                case 'whoami':
+                    result = `<div class="terminal-line output">hacker</div>`;
+                    break;
+
+                case 'clear':
+                    output.innerHTML = '';
+                    return;
+
+                case '':
+                    result = '';
+                    break;
+
+                default:
+                    result = `<div class="terminal-line error">bash: ${command}: command not found</div>`;
+            }
+
+            if (result) {
+                output.innerHTML += result;
+            }
+
+            // Scroll to bottom
+            const terminal = document.getElementById('terminal');
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        document.getElementById('command-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                const cmd = this.value;
+                executeCommand(cmd);
+                this.value = '';
+            }
+        });
+
+        document.getElementById('secret-key').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                authenticate();
+            }
+        });
+    </script>
+</body>
+</html>

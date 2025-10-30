@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Level 3 - Autentifikasiya Sistemi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            color: #00ff00;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 2px solid #00ff00;
+            margin-bottom: 30px;
+        }
+        h1 {
+            font-size: 2.5em;
+            text-shadow: 0 0 10px #00ff00;
+            margin-bottom: 10px;
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #00ff00;
+            text-decoration: none;
+            padding: 10px 20px;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        .back-link:hover {
+            background: rgba(0, 255, 0, 0.1);
+            transform: translateX(-5px);
+        }
+        .auth-container {
+            background: rgba(0, 255, 0, 0.05);
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            padding: 40px;
+            margin: 20px 0;
+        }
+        .auth-step {
+            margin-bottom: 40px;
+            padding: 30px;
+            background: rgba(0, 0, 0, 0.5);
+            border-left: 4px solid #ff0000;
+            border-radius: 5px;
+        }
+        .step-title {
+            color: #ff0000;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .step-number {
+            background: #ff0000;
+            color: #000;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            background: #000;
+            color: #00ff00;
+            border: 2px solid #00ff00;
+            border-radius: 5px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 1em;
+            margin: 10px 0;
+        }
+        button {
+            width: 100%;
+            background: rgba(0, 255, 0, 0.1);
+            color: #00ff00;
+            border: 2px solid #00ff00;
+            padding: 15px;
+            font-size: 1.1em;
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s;
+            margin-top: 15px;
+        }
+        button:hover:not(:disabled) {
+            background: rgba(0, 255, 0, 0.2);
+            box-shadow: 0 0 15px #00ff00;
+        }
+        button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        .hint {
+            background: rgba(255, 255, 0, 0.05);
+            border-left: 4px solid #ffff00;
+            padding: 15px;
+            margin: 20px 0;
+            color: #ffff00;
+        }
+        .success-message {
+            background: rgba(0, 255, 0, 0.1);
+            border: 2px solid #00ff00;
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+        .error-message {
+            background: rgba(255, 0, 0, 0.1);
+            border: 2px solid #ff0000;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+        .control-panel {
+            display: none;
+            background: rgba(255, 0, 0, 0.05);
+            border: 2px solid #ff0000;
+            border-radius: 10px;
+            padding: 30px;
+            margin-top: 30px;
+        }
+        .panel-header {
+            color: #ff0000;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .server-status {
+            background: #000;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+            border-left: 4px solid #00ff00;
+        }
+        .shutdown-button {
+            background: rgba(255, 0, 0, 0.2);
+            border: 2px solid #ff0000;
+            color: #ff0000;
+        }
+        .shutdown-button:hover:not(:disabled) {
+            background: rgba(255, 0, 0, 0.3);
+            box-shadow: 0 0 15px #ff0000;
+        }
+        .info-box {
+            background: rgba(0, 255, 255, 0.05);
+            border-left: 4px solid #00ffff;
+            padding: 15px;
+            margin: 15px 0;
+            color: #00ffff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-link">← Əsas səhifəyə qayıt</a>
+
+        <header>
+            <h1>🔐 LEVEL 3: AUTENTİFİKASİYA VƏ AVTORİZASİYA</h1>
+            <p style="color: #ff0000;">⚡ OAuth 2.0 müdafiə sistemi aktiv! ⚡</p>
+        </header>
+
+        <div class="hint">
+            💡 <strong>OAuth Flow:</strong> Bu səviyyədə iki mərhələli autentifikasiya sistemi var:
+            <br>1️⃣ Authentication (Şəxsiyyətin təsdiqi)
+            <br>2️⃣ Authorization (İcazələrin verilməsi)
+        </div>
+
+        <div class="auth-container">
+            <!-- Step 1: Authentication -->
+            <div class="auth-step" id="step1">
+                <div class="step-title">
+                    <span class="step-number">1</span>
+                    AUTENTİFİKASİYA (Authentication)
+                </div>
+
+                <div class="info-box">
+                    🔑 Level 1-dən əldə etdiyiniz SECRET KEY-i istifadə edin
+                </div>
+
+                <label for="auth-key" style="display: block; margin-bottom: 10px;">Secret Key:</label>
+                <input type="password" id="auth-key" placeholder="SECRET_KEY: HACKER****DEFENSE">
+
+                <button onclick="authenticate()">🔐 AUTENTİFİKASİYA ET</button>
+
+                <div id="auth-result"></div>
+            </div>
+
+            <!-- Step 2: Authorization -->
+            <div class="auth-step" id="step2" style="opacity: 0.3; pointer-events: none;">
+                <div class="step-title">
+                    <span class="step-number">2</span>
+                    AVTORİZASİYA (Authorization)
+                </div>
+
+                <div class="info-box">
+                    🎫 Level 2-dən əldə etdiyiniz Auth Token-i istifadə edin.<br>
+                    İpucu: flag.txt faylında token var idi!
+                </div>
+
+                <label for="auth-token" style="display: block; margin-bottom: 10px;">Authorization Token:</label>
+                <input type="text" id="auth-token" placeholder="Bearer ****">
+
+                <button onclick="authorize()" id="authorize-btn" disabled>🎯 AVTORİZE ET</button>
+
+                <div id="auth-token-result"></div>
+            </div>
+        </div>
+
+        <!-- Server Control Panel -->
+        <div class="control-panel" id="control-panel">
+            <div class="panel-header">⚡ SERVER CONTROL PANEL ⚡</div>
+
+            <div class="success-message">
+                ✅ <strong>TAM GİRİŞ ƏLDƏ EDİLDİ!</strong><br>
+                Siz indi server üzərində tam nəzarətə maliksiniz!
+            </div>
+
+            <div class="server-status" id="server-status">
+                <div style="color: #00ff00;">🟢 SERVER STATUS: ONLINE</div>
+                <div style="margin-top: 10px; color: #aaffaa;">
+                    Server: 192.168.1.100:8080<br>
+                    Uptime: 24 days 7 hours<br>
+                    Active connections: 42<br>
+                    Security level: COMPROMISED
+                </div>
+            </div>
+
+            <div class="hint">
+                ⚠️ <strong>TƏHLÜKƏLİ ƏMRƏ HAZIRSINIZ!</strong><br>
+                Server shutdown əmri icra ediləcək. Bu, sistemin tam dayandırılması deməkdir!
+            </div>
+
+            <button class="shutdown-button" onclick="shutdownServer()">
+                🔴 SHUTDOWN SERVER
+            </button>
+
+            <div id="shutdown-result"></div>
+        </div>
+    </div>
+
+    <script>
+        const VALID_SECRET_KEY = "SECRET_KEY: HACKER8877DEFENSE";
+        const VALID_AUTH_TOKEN = btoa("HACKER8877DEFENSE"); // Should match the token in challenge 2
+
+        let authenticated = false;
+        let authorized = false;
+
+        function authenticate() {
+            const key = document.getElementById('auth-key').value;
+            const resultDiv = document.getElementById('auth-result');
+
+            if (key === VALID_SECRET_KEY) {
+                authenticated = true;
+                resultDiv.innerHTML = `
+                    <div class="success-message">
+                        ✅ <strong>AUTENTİFİKASİYA UĞURLU!</strong><br>
+                        Şəxsiyyətiniz təsdiqləndi. İndi avtorizasiya mərhələsinə keçə bilərsiniz.
+                    </div>
+                `;
+
+                // Enable step 2
+                const step2 = document.getElementById('step2');
+                step2.style.opacity = '1';
+                step2.style.pointerEvents = 'auto';
+                document.getElementById('authorize-btn').disabled = false;
+
+                // Scroll to step 2
+                step2.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } else {
+                resultDiv.innerHTML = `
+                    <div class="error-message">
+                        ❌ <strong>AUTENTİFİKASİYA UĞURSUZ!</strong><br>
+                        Yanlış SECRET KEY! Level 1-ə qayıdıb düzgün açarı götür.
+                    </div>
+                `;
+            }
+        }
+
+        function authorize() {
+            const token = document.getElementById('auth-token').value.trim();
+            const resultDiv = document.getElementById('auth-token-result');
+
+            // Check if token matches (with or without "Bearer " prefix)
+            const cleanToken = token.replace('Bearer ', '').trim();
+
+            if (cleanToken === VALID_AUTH_TOKEN) {
+                authorized = true;
+                resultDiv.innerHTML = `
+                    <div class="success-message">
+                        ✅ <strong>AVTORİZASİYA UĞURLU!</strong><br>
+                        Token təsdiqləndi! Server nəzarət panelinə giriş icazəsi verildi.
+                    </div>
+                `;
+
+                // Show control panel
+                setTimeout(() => {
+                    document.getElementById('control-panel').style.display = 'block';
+                    document.getElementById('control-panel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 1000);
+            } else {
+                resultDiv.innerHTML = `
+                    <div class="error-message">
+                        ❌ <strong>AVTORİZASİYA UĞURSUZ!</strong><br>
+                        Yanlış token! Level 2-dən flag.txt faylını oxuyub Auth Token-i götür.<br>
+                        <small>İpucu: Token Base64 formatında kodlanıb</small>
+                    </div>
+                `;
+            }
+        }
+
+        function shutdownServer() {
+            const statusDiv = document.getElementById('server-status');
+            const resultDiv = document.getElementById('shutdown-result');
+
+            // Simulate shutdown process
+            let countdown = 5;
+            const shutdownBtn = event.target;
+            shutdownBtn.disabled = true;
+
+            resultDiv.innerHTML = `
+                <div class="error-message" style="text-align: center;">
+                    ⚠️ <strong>SERVER SHUTDOWN BAŞLADI!</strong><br>
+                    <div style="font-size: 2em; margin: 20px 0; color: #ff0000;" id="countdown">${countdown}</div>
+                    Dayandırılır...
+                </div>
+            `;
+
+            const interval = setInterval(() => {
+                countdown--;
+                const countdownEl = document.getElementById('countdown');
+                if (countdownEl) {
+                    countdownEl.textContent = countdown;
+                }
+
+                if (countdown === 0) {
+                    clearInterval(interval);
+
+                    statusDiv.innerHTML = `
+                        <div style="color: #ff0000;">🔴 SERVER STATUS: OFFLINE</div>
+                        <div style="margin-top: 10px; color: #ff6666;">
+                            Server: DISCONNECTED<br>
+                            Uptime: 0 seconds<br>
+                            Active connections: 0<br>
+                            Security level: SYSTEM COMPROMISED
+                        </div>
+                    `;
+
+                    resultDiv.innerHTML = `
+                        <div class="success-message">
+                            <h3 style="color: #ffff00; text-align: center; font-size: 2em; margin-bottom: 20px;">
+                                🎉 TƏBRIKLƏR! 🎉
+                            </h3>
+                            <div style="text-align: center;">
+                                <div style="font-size: 1.3em; margin: 20px 0; color: #00ff00; padding: 20px; background: #000; border-radius: 5px;">
+                                    FLAG{OAUTH_AUTHORIZATION_MASTER_2024}
+                                </div>
+                                <p style="color: #aaffaa; margin: 15px 0;">
+                                    ✅ Autentifikasiya və avtorizasiya səviyyəsini uğurla tamamladınız!<br>
+                                    ✅ Server sistemi dayandırıldı!<br>
+                                    ✅ OAuth/Auth mexanizmi qırıldı!
+                                </p>
+                                <div style="margin-top: 30px;">
+                                    <a href="challenge4.html" style="display: inline-block; padding: 15px 40px; background: rgba(0, 255, 0, 0.2); border: 2px solid #00ff00; border-radius: 5px; color: #00ff00; text-decoration: none; font-size: 1.2em;">
+                                        ➡️ LEVEL 4-Ə KEÇ
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }, 1000);
+        }
+
+        // Enter key handlers
+        document.getElementById('auth-key').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') authenticate();
+        });
+
+        document.getElementById('auth-token').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && authenticated) authorize();
+        });
+    </script>
+</body>
+</html>

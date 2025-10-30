@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CTF Challenge - Giriş</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            color: #00ff00;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .login-container {
+            background: rgba(0, 255, 0, 0.05);
+            border: 3px solid #00ff00;
+            border-radius: 15px;
+            padding: 50px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.3);
+            animation: glow 2s ease-in-out infinite;
+        }
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 30px rgba(0, 255, 0, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(0, 255, 0, 0.5), 0 0 60px rgba(0, 255, 0, 0.2); }
+        }
+        h1 {
+            font-size: 2.5em;
+            text-align: center;
+            text-shadow: 0 0 20px #00ff00;
+            margin-bottom: 15px;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { text-shadow: 0 0 20px #00ff00; }
+            50% { text-shadow: 0 0 30px #00ff00, 0 0 40px #00ff00; }
+        }
+        .subtitle {
+            text-align: center;
+            color: #ff0000;
+            font-size: 1.2em;
+            margin-bottom: 40px;
+            text-shadow: 0 0 10px #ff0000;
+        }
+        .form-group {
+            margin-bottom: 25px;
+        }
+        label {
+            display: block;
+            color: #00ff00;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        input[type="text"] {
+            width: 100%;
+            background: #000;
+            color: #00ff00;
+            border: 2px solid #00ff00;
+            border-radius: 5px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1em;
+            transition: all 0.3s;
+        }
+        input[type="text"]:focus {
+            outline: none;
+            box-shadow: 0 0 15px #00ff00;
+            border-color: #00ffff;
+        }
+        button {
+            width: 100%;
+            background: rgba(0, 255, 0, 0.2);
+            color: #00ff00;
+            border: 3px solid #00ff00;
+            padding: 18px;
+            font-size: 1.3em;
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+        button:hover {
+            background: rgba(0, 255, 0, 0.3);
+            box-shadow: 0 0 20px #00ff00;
+            transform: scale(1.02);
+        }
+        .info-box {
+            background: rgba(0, 255, 255, 0.05);
+            border-left: 4px solid #00ffff;
+            padding: 20px;
+            margin: 30px 0;
+            border-radius: 5px;
+        }
+        .info-box h3 {
+            color: #00ffff;
+            margin-bottom: 15px;
+        }
+        .info-box ul {
+            color: #aaffaa;
+            line-height: 2;
+            list-style: none;
+        }
+        .info-box li:before {
+            content: "✓ ";
+            color: #00ff00;
+            font-weight: bold;
+        }
+        .warning {
+            background: rgba(255, 255, 0, 0.05);
+            border-left: 4px solid #ffff00;
+            padding: 15px;
+            margin: 20px 0;
+            color: #ffff00;
+            border-radius: 5px;
+        }
+        .leaderboard-link {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .leaderboard-link a {
+            color: #00ffff;
+            text-decoration: none;
+            border-bottom: 2px solid #00ffff;
+            padding-bottom: 2px;
+            transition: all 0.3s;
+        }
+        .leaderboard-link a:hover {
+            color: #00ff00;
+            border-color: #00ff00;
+        }
+        .error {
+            background: rgba(255, 0, 0, 0.1);
+            border: 2px solid #ff0000;
+            color: #ff0000;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h1>⚡ CTF CHALLENGE ⚡</h1>
+        <p class="subtitle">IT KAFEDRASİ HÜCUM ALTINDADIR!</p>
+
+        <div class="info-box">
+            <h3>🎯 Sistem Haqqında:</h3>
+            <ul>
+                <li>7 səviyyəli CTF yarışması</li>
+                <li>Hər səviyyə xal gətirir</li>
+                <li>Bütün nəticələr qeyd edilir</li>
+                <li>Leaderboard ilə rəqabət</li>
+            </ul>
+        </div>
+
+        <div class="warning">
+            ⚠️ <strong>DİQQƏT:</strong> Adınızı daxil etdikdən sonra bütün fəaliyyətiniz qeyd ediləcək!
+        </div>
+
+        <form onsubmit="return login(event)">
+            <div class="form-group">
+                <label for="username">👤 Adınız (və ya təxəllüsünüz):</label>
+                <input type="text" id="username" placeholder="Adınızı daxil edin..." required minlength="3" maxlength="20">
+            </div>
+
+            <button type="submit">🚀 CTF-Ə BAŞLA</button>
+        </form>
+
+        <div id="error" class="error"></div>
+
+        <div class="leaderboard-link">
+            <a href="leaderboard.html">📊 Leaderboard-a bax</a>
+        </div>
+    </div>
+
+    <script>
+        function login(event) {
+            event.preventDefault();
+
+            const username = document.getElementById('username').value.trim();
+            const errorDiv = document.getElementById('error');
+
+            if (username.length < 3) {
+                errorDiv.style.display = 'block';
+                errorDiv.textContent = '❌ Ad ən azı 3 simvol olmalıdır!';
+                return false;
+            }
+
+            // Save user data to localStorage
+            const userData = {
+                username: username,
+                loginTime: new Date().toISOString(),
+                score: 0,
+                completedChallenges: [],
+                currentChallenge: 1,
+                totalTime: 0
+            };
+
+            localStorage.setItem('ctf_current_user', JSON.stringify(userData));
+
+            // Add to results
+            let results = JSON.parse(localStorage.getItem('ctf_results') || '[]');
+
+            // Check if user exists
+            const existingUser = results.find(u => u.username === username);
+            if (!existingUser) {
+                results.push({
+                    username: username,
+                    totalScore: 0,
+                    completedChallenges: [],
+                    attempts: [],
+                    firstLogin: new Date().toISOString(),
+                    lastActive: new Date().toISOString()
+                });
+                localStorage.setItem('ctf_results', JSON.stringify(results));
+            }
+
+            // Redirect to main page
+            window.location.href = 'index.html';
+            return false;
+        }
+
+        // Check if user is already logged in
+        window.addEventListener('DOMContentLoaded', () => {
+            const currentUser = localStorage.getItem('ctf_current_user');
+            if (currentUser) {
+                const continueMsg = confirm('Əvvəlki sessiyaya davam etmək istəyirsiniz?');
+                if (continueMsg) {
+                    window.location.href = 'index.html';
+                } else {
+                    localStorage.removeItem('ctf_current_user');
+                }
+            }
+        });
+    </script>
+</body>
+</html>

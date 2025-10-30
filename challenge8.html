@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Level 8 - SQL Injection</title>
+    <script src="scoring.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            color: #00ff00;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 2px solid #00ff00;
+            margin-bottom: 30px;
+        }
+        h1 {
+            font-size: 2.5em;
+            text-shadow: 0 0 10px #00ff00;
+            margin-bottom: 10px;
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #00ff00;
+            text-decoration: none;
+            padding: 10px 20px;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        .back-link:hover {
+            background: rgba(0, 255, 0, 0.1);
+            transform: translateX(-5px);
+        }
+        .info-box {
+            background: rgba(0, 255, 255, 0.05);
+            border-left: 4px solid #00ffff;
+            padding: 20px;
+            margin: 20px 0;
+            color: #00ffff;
+        }
+        .hint {
+            background: rgba(255, 255, 0, 0.05);
+            border-left: 4px solid #ffff00;
+            padding: 15px;
+            margin: 15px 0;
+            color: #ffff00;
+        }
+        .login-container {
+            background: rgba(0, 255, 0, 0.05);
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            padding: 40px;
+            max-width: 600px;
+            margin: 30px auto;
+        }
+        .login-header {
+            color: #ff0000;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            color: #00ff00;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            background: #000;
+            color: #00ff00;
+            border: 2px solid #00ff00;
+            border-radius: 5px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 1em;
+        }
+        button {
+            width: 100%;
+            background: rgba(0, 255, 0, 0.1);
+            color: #00ff00;
+            border: 2px solid #00ff00;
+            padding: 15px;
+            font-size: 1.1em;
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        button:hover {
+            background: rgba(0, 255, 0, 0.2);
+            box-shadow: 0 0 15px #00ff00;
+        }
+        .sql-query-box {
+            background: #000;
+            border: 2px solid #ff0000;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 20px 0;
+            font-size: 0.95em;
+        }
+        .sql-query-label {
+            color: #ff0000;
+            margin-bottom: 10px;
+        }
+        .sql-query {
+            color: #ff6666;
+            font-family: 'Courier New', monospace;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 5px;
+        }
+        .success {
+            background: rgba(0, 255, 0, 0.1);
+            border: 2px solid #00ff00;
+            color: #00ff00;
+        }
+        .error {
+            background: rgba(255, 0, 0, 0.1);
+            border: 2px solid #ff0000;
+            color: #ff0000;
+        }
+        .database-view {
+            display: none;
+            background: rgba(0, 255, 255, 0.05);
+            border: 2px solid #00ffff;
+            border-radius: 10px;
+            padding: 30px;
+            margin-top: 30px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th {
+            background: #000;
+            color: #00ffff;
+            padding: 12px;
+            text-align: left;
+            border: 1px solid #00ffff;
+        }
+        td {
+            background: rgba(0, 0, 0, 0.5);
+            color: #aaffaa;
+            padding: 10px;
+            border: 1px solid #00ff00;
+        }
+        .secret-row {
+            background: rgba(255, 255, 0, 0.2) !important;
+        }
+        .secret-data {
+            color: #ffff00 !important;
+            font-weight: bold;
+        }
+        code {
+            background: rgba(255, 0, 0, 0.2);
+            color: #ff6666;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+        .final-section {
+            display: none;
+            background: linear-gradient(135deg, rgba(0, 255, 0, 0.1) 0%, rgba(0, 255, 255, 0.1) 100%);
+            border: 3px solid #00ff00;
+            border-radius: 15px;
+            padding: 40px;
+            margin-top: 40px;
+            text-align: center;
+        }
+        .flag-display {
+            background: #000;
+            color: #ffff00;
+            font-size: 1.8em;
+            padding: 30px;
+            border-radius: 10px;
+            margin: 30px 0;
+            text-shadow: 0 0 10px #ffff00;
+            border: 2px solid #ffff00;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-link">← Əsas səhifəyə qayıt</a>
+
+        <header>
+            <h1>💉 LEVEL 8: SQL INJECTION</h1>
+            <p style="color: #ff0000;">⚡ Database Bypass & Data Extraction! ⚡</p>
+        </header>
+
+        <div class="info-box">
+            📋 <strong>MİSSİYA:</strong> Köhnə login sistemində SQL Injection zəifliyi var!<br>
+            SQL sorğusunu manipulyasiya edərək admin panelə giriş əldə et və gizli məlumatları çıxart!
+        </div>
+
+        <div class="hint">
+            💡 <strong>SQL INJECTION NEDİR?</strong><br>
+            SQL Injection - web tətbiqlərində ən geniş yayılmış zəifliklərdn biridir (OWASP Top 10).<br>
+            Input validation olmadıqda, hücumçu SQL sorğusunu dəyişdirə bilər.<br><br>
+            <strong>ADDIMLAR:</strong><br>
+            1️⃣ SQL query strukturunu öyrən<br>
+            2️⃣ Müxtəlif payloadları manual test et<br>
+            3️⃣ Error mesajlarına diqqət et<br>
+            4️⃣ Düzgün injection payloadını tap<br>
+            5️⃣ Database-ə giriş əldə et
+        </div>
+
+        <div style="background: rgba(0, 255, 255, 0.05); border: 2px solid #00ffff; padding: 20px; margin: 20px 0; border-radius: 10px;">
+            <h3 style="color: #00ffff; margin-bottom: 15px;">📚 SQL INJECTION KITABXANASI</h3>
+            <p style="color: #aaffaa; margin-bottom: 15px;">Test edə biləcəyiniz payloadlar (copy-paste edin və test edin):</p>
+            <div style="background: #000; padding: 15px; border-radius: 5px;">
+                <div style="color: #ffff00; margin: 5px 0; cursor: pointer;" onclick="copyToClipboard(this.textContent)">
+                    ' OR '1'='1
+                </div>
+                <div style="color: #ffff00; margin: 5px 0; cursor: pointer;" onclick="copyToClipboard(this.textContent)">
+                    ' OR 1=1--
+                </div>
+                <div style="color: #ffff00; margin: 5px 0; cursor: pointer;" onclick="copyToClipboard(this.textContent)">
+                    admin'--
+                </div>
+                <div style="color: #ffff00; margin: 5px 0; cursor: pointer;" onclick="copyToClipboard(this.textContent)">
+                    ' OR ''='
+                </div>
+                <div style="color: #ffff00; margin: 5px 0; cursor: pointer;" onclick="copyToClipboard(this.textContent)">
+                    ') OR ('1'='1
+                </div>
+            </div>
+            <small style="color: #888; margin-top: 10px; display: block;">💡 Click edin payload-ı kopyalamaq üçün</small>
+        </div>
+
+        <div class="login-container">
+            <div class="login-header">🔐 DATABASE LOGIN PANEL</div>
+
+            <div style="background: rgba(255, 0, 0, 0.1); border: 2px solid #ff0000; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                ⚠️ <strong>KÖHNƏ SİSTEM:</strong> Bu panel SQL injection-a həssasdır!<br>
+                İnput heç bir filtrdən keçmir!
+            </div>
+
+            <form onsubmit="return attemptLogin(event)">
+                <div class="form-group">
+                    <label for="username">Username:</label>
+                    <input type="text" id="username" placeholder="admin" oninput="updateQuery()">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password:</label>
+                    <input type="password" id="password" placeholder="********" oninput="updateQuery()">
+                </div>
+
+                <div class="sql-query-box">
+                    <div class="sql-query-label">📊 SQL Query (Real-time):</div>
+                    <div class="sql-query" id="sql-query">
+                        SELECT * FROM users WHERE username='' AND password=''
+                    </div>
+                </div>
+
+                <button type="submit">🚀 LOGIN</button>
+            </form>
+
+            <div id="result"></div>
+        </div>
+
+        <div class="database-view" id="database-view">
+            <h2 style="color: #00ffff; text-align: center; margin-bottom: 20px;">
+                💾 DATABASE DUMP - USERS TABLE
+            </h2>
+
+            <div style="background: rgba(0, 255, 0, 0.1); border: 2px solid #00ff00; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                ✅ <strong>SQL INJECTION UĞURLU!</strong><br>
+                Authentication bypass edildi və bütün database məlumatlarına giriş əldə edildi!
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Password (Hash)</th>
+                        <th>Role</th>
+                        <th>Email</th>
+                        <th>Secret Data</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>1</td>
+                        <td>admin</td>
+                        <td>5f4dcc3b5aa765d61d8327deb882cf99</td>
+                        <td>administrator</td>
+                        <td>admin@ctf.local</td>
+                        <td>-</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>user</td>
+                        <td>ee11cbb19052e40b07aac0ca060c23ee</td>
+                        <td>user</td>
+                        <td>user@ctf.local</td>
+                        <td>-</td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>guest</td>
+                        <td>084e0343a0486ff05530df6c705c8bb4</td>
+                        <td>guest</td>
+                        <td>guest@ctf.local</td>
+                        <td>-</td>
+                    </tr>
+                    <tr class="secret-row">
+                        <td>999</td>
+                        <td class="secret-data">db_admin</td>
+                        <td>SECRET_KEY_HASHED</td>
+                        <td class="secret-data">ROOT</td>
+                        <td>dbadmin@ctf.local</td>
+                        <td class="secret-data">SQL_MASTER_KEY_999</td>
+                    </tr>
+                    <tr class="secret-row">
+                        <td>1000</td>
+                        <td class="secret-data">system</td>
+                        <td>PROTECTED</td>
+                        <td class="secret-data">SYSTEM</td>
+                        <td>system@ctf.local</td>
+                        <td class="secret-data">FLAG{SQL_INJECTION_BYPASS_2024}</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div style="margin-top: 30px;">
+                <button onclick="showFinalFlag()" style="font-size: 1.2em; padding: 15px 40px;">
+                    🏆 CLAIM FLAG
+                </button>
+            </div>
+        </div>
+
+        <div class="final-section" id="final-section">
+            <h2 style="color: #00ff00; font-size: 2.5em; margin-bottom: 20px;">
+                🎉 TƏBRIKLƏR! 🎉
+            </h2>
+            <p style="color: #00ffff; font-size: 1.3em; line-height: 1.8;">
+                SQL Injection hücumunu uğurla yerinə yetirdiniz!<br>
+                Database-ə icazəsiz giriş əldə edib gizli məlumatları çıxartdınız!
+            </p>
+
+            <div class="flag-display">
+                🚩 BAYRAQ TAPILDI!<br>
+                <div style="margin-top: 15px; font-size: 0.9em;">
+                    FLAG{SQL_INJECTION_BYPASS_2024}
+                </div>
+            </div>
+
+            <div style="background: rgba(0, 255, 0, 0.1); border-left: 4px solid #00ff00; padding: 20px; border-radius: 5px; margin: 30px 0; text-align: left;">
+                <div style="color: #ffff00; font-size: 1.2em; margin-bottom: 10px;">
+                    🔑 SQL MASTER KEY
+                </div>
+                <div style="color: #00ff00; font-size: 1.1em;">
+                    SQL_MASTER_KEY_999
+                </div>
+            </div>
+
+            <div class="info-box" style="text-align: left;">
+                <strong>🛡️ MÜDAFİƏ TƏDBİRLƏRİ:</strong><br><br>
+                ✅ <strong>Prepared Statements</strong> - Parametrized queries istifadə edin<br>
+                ✅ <strong>Input Validation</strong> - Bütün inputları validate edin<br>
+                ✅ <strong>Least Privilege</strong> - Database user-ə minimum səlahiyyət verin<br>
+                ✅ <strong>WAF (Web Application Firewall)</strong> - SQL injection pattern-lərini blokla<br>
+                ✅ <strong>ORM Usage</strong> - Object-Relational Mapping istifadə edin<br>
+                ✅ <strong>Error Messages</strong> - SQL error mesajlarını gizlədin
+            </div>
+
+            <div style="margin-top: 40px;">
+                <a href="challenge9.html" style="display: inline-block; padding: 15px 40px; background: rgba(0, 255, 0, 0.2); border: 2px solid #00ff00; border-radius: 5px; color: #00ff00; text-decoration: none; font-size: 1.2em;">
+                    ➡️ LEVEL 9-A KEÇ
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const sqlInjectionPatterns = [
+            "' OR '1'='1",
+            "' OR 1=1--",
+            "' OR 1=1#",
+            "' OR '1'='1'--",
+            "' OR ''='",
+            "admin'--",
+            "' OR 'x'='x",
+            "') OR ('1'='1",
+            "1' OR '1'='1",
+            "' UNION SELECT",
+            "' or 1=1--"
+        ];
+
+        let attemptCount = 0;
+        let testLog = [];
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text.trim()).then(() => {
+                // Show copied feedback
+                const feedback = document.createElement('div');
+                feedback.style.cssText = `
+                    position: fixed;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    background: rgba(0, 255, 0, 0.95);
+                    color: #000;
+                    padding: 20px 40px;
+                    border-radius: 10px;
+                    font-size: 1.2em;
+                    z-index: 10000;
+                `;
+                feedback.textContent = '✅ Kopyalandı!';
+                document.body.appendChild(feedback);
+                setTimeout(() => feedback.remove(), 1000);
+            });
+        }
+
+        function updateQuery() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            document.getElementById('sql-query').textContent =
+                `SELECT * FROM users WHERE username='${username}' AND password='${password}'`;
+        }
+
+        function attemptLogin(event) {
+            event.preventDefault();
+
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const resultDiv = document.getElementById('result');
+
+            attemptCount++;
+
+            // Log the attempt
+            const query = `SELECT * FROM users WHERE username='${username}' AND password='${password}'`;
+            testLog.push({
+                attempt: attemptCount,
+                username: username,
+                password: password,
+                query: query
+            });
+
+            // Check for syntax errors (educational)
+            if (username.includes("'") && !username.includes("--") && !username.includes("OR")) {
+                resultDiv.innerHTML = `
+                    <div class="result error">
+                        ❌ <strong>SQL SYNTAX ERROR!</strong><br>
+                        <code>Error near '${username}': Unclosed quote</code><br>
+                        <small style="color: #888;">Attempt #${attemptCount} - SQL query-də sintaksis xətası var!</small><br>
+                        <small>💡 İpucu: Quote-ları bağlamaq və ya comment (--) istifadə etməlisiniz</small>
+                    </div>
+                `;
+                return false;
+            }
+
+            // Check for SQL injection
+            let isInjection = false;
+
+            for (let pattern of sqlInjectionPatterns) {
+                if (username.toLowerCase().includes(pattern.toLowerCase()) ||
+                    password.toLowerCase().includes(pattern.toLowerCase())) {
+                    isInjection = true;
+                    break;
+                }
+            }
+
+            // Additional check for common patterns
+            if ((username.includes("'") && username.toLowerCase().includes("or")) ||
+                (password.includes("'") && password.toLowerCase().includes("or")) ||
+                username.includes("--") || password.includes("--") ||
+                username.includes("#") || password.includes("#")) {
+                isInjection = true;
+            }
+
+            if (isInjection) {
+                resultDiv.innerHTML = `
+                    <div class="result success">
+                        ✅ <strong>SQL INJECTION UĞURLU!</strong><br>
+                        Attempt #${attemptCount} - Authentication bypassed!<br>
+                        WHERE clause həmişə TRUE qaytar! Loading database...
+                    </div>
+                `;
+
+                setTimeout(() => {
+                    document.getElementById('database-view').style.display = 'block';
+                    document.getElementById('database-view').scrollIntoView({behavior: 'smooth'});
+                }, 1500);
+            } else {
+                // Check valid credentials
+                if (username === 'admin' && password === 'admin123') {
+                    resultDiv.innerHTML = `
+                        <div class="result success">
+                            ✅ <strong>LOGIN SUCCESSFUL!</strong><br>
+                            Attempt #${attemptCount} - Welcome ${username}!<br>
+                            Amma bütün məlumatlara giriş yoxdur.<br>
+                            <small>💡 SQL Injection ilə database-in hamısına giriş əldə edin!</small>
+                        </div>
+                    `;
+                } else {
+                    // Give helpful error messages
+                    let hint = '';
+                    if (username === '' || password === '') {
+                        hint = '💡 Boş field-lər! SQL injection payloadları sınayın.';
+                    } else if (!username.includes("'")) {
+                        hint = '💡 SQL injection üçün apostrophe (\') istifadə etməlisiniz.';
+                    } else {
+                        hint = '💡 Düzgün payload deyil. Yuxarıdakı kitabxanadan başqa payload sınayın.';
+                    }
+
+                    resultDiv.innerHTML = `
+                        <div class="result error">
+                            ❌ <strong>AUTHENTICATION FAILED!</strong><br>
+                            Attempt #${attemptCount}<br>
+                            <code>Query returned 0 rows</code><br>
+                            <small style="color: #888;">Username: "${username}" | Password: "${password}"</small><br>
+                            <small>${hint}</small>
+                        </div>
+                    `;
+                }
+            }
+
+            return false;
+        }
+
+        function showFinalFlag() {
+            // Award points
+            if (window.CTF) {
+                window.CTF.completeChallenge(8);
+            }
+
+            document.getElementById('final-section').style.display = 'block';
+            document.getElementById('final-section').scrollIntoView({behavior: 'smooth'});
+        }
+    </script>
+</body>
+</html>

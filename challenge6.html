@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Level 5 - Final Boss</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            color: #00ff00;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            padding: 40px 0;
+            border-bottom: 3px solid #ff0000;
+            margin-bottom: 40px;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { border-color: #ff0000; }
+            50% { border-color: #ffff00; }
+        }
+        h1 {
+            font-size: 3em;
+            text-shadow: 0 0 20px #ff0000;
+            margin-bottom: 15px;
+            animation: glow 1.5s ease-in-out infinite;
+        }
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 20px #ff0000; }
+            50% { text-shadow: 0 0 30px #ff0000, 0 0 40px #ff0000; }
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #00ff00;
+            text-decoration: none;
+            padding: 10px 20px;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        .back-link:hover {
+            background: rgba(0, 255, 0, 0.1);
+            transform: translateX(-5px);
+        }
+        .warning-box {
+            background: rgba(255, 0, 0, 0.1);
+            border: 3px solid #ff0000;
+            border-radius: 10px;
+            padding: 30px;
+            margin: 30px 0;
+            text-align: center;
+            animation: warning 1s infinite;
+        }
+        @keyframes warning {
+            0%, 100% { border-color: #ff0000; background: rgba(255, 0, 0, 0.1); }
+            50% { border-color: #ffff00; background: rgba(255, 255, 0, 0.1); }
+        }
+        .key-collection {
+            background: rgba(0, 255, 0, 0.05);
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+        .key-section {
+            background: rgba(0, 0, 0, 0.5);
+            border-left: 4px solid #ff0000;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .key-title {
+            color: #ffff00;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .key-number {
+            background: #ff0000;
+            color: #000;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            background: #000;
+            color: #00ff00;
+            border: 2px solid #00ff00;
+            border-radius: 5px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 1em;
+            margin: 10px 0;
+        }
+        input.valid {
+            border-color: #00ff00;
+            background: rgba(0, 255, 0, 0.1);
+        }
+        input.invalid {
+            border-color: #ff0000;
+            background: rgba(255, 0, 0, 0.1);
+        }
+        button {
+            width: 100%;
+            background: rgba(255, 0, 0, 0.2);
+            color: #ff0000;
+            border: 3px solid #ff0000;
+            padding: 20px;
+            font-size: 1.3em;
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s;
+            font-weight: bold;
+            margin-top: 30px;
+        }
+        button:hover:not(:disabled) {
+            background: rgba(255, 0, 0, 0.4);
+            box-shadow: 0 0 30px #ff0000;
+            transform: scale(1.02);
+        }
+        button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        .hint {
+            background: rgba(255, 255, 0, 0.05);
+            border-left: 4px solid #ffff00;
+            padding: 15px;
+            margin: 15px 0;
+            color: #ffff00;
+        }
+        .admin-panel {
+            display: none;
+            background: rgba(0, 255, 0, 0.05);
+            border: 3px solid #00ff00;
+            border-radius: 15px;
+            padding: 40px;
+            margin-top: 40px;
+            animation: fadeIn 1s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .panel-header {
+            text-align: center;
+            font-size: 2.5em;
+            color: #00ff00;
+            text-shadow: 0 0 20px #00ff00;
+            margin-bottom: 30px;
+        }
+        .victory-message {
+            background: linear-gradient(135deg, rgba(0, 255, 0, 0.2) 0%, rgba(255, 255, 0, 0.2) 100%);
+            border: 3px solid #00ff00;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            margin: 30px 0;
+        }
+        .final-flag {
+            background: #000;
+            color: #ffff00;
+            font-size: 2em;
+            padding: 30px;
+            border-radius: 10px;
+            margin: 30px 0;
+            text-shadow: 0 0 15px #ffff00;
+            border: 3px solid #ffff00;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        .stat-box {
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 2em;
+            color: #ffff00;
+            margin-top: 10px;
+        }
+        .achievement {
+            background: rgba(255, 215, 0, 0.1);
+            border: 2px solid gold;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .achievement-icon {
+            font-size: 3em;
+        }
+        .progress-bar {
+            background: #000;
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            height: 30px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #00ff00, #ffff00);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-link">← Əsas səhifəyə qayıt</a>
+
+        <header>
+            <h1>👑 LEVEL 6: FİNAL BOSS 👑</h1>
+            <p style="color: #ffff00; font-size: 1.5em;">⚡ MASTER ADMIN PANELİ ⚡</p>
+        </header>
+
+        <div class="warning-box">
+            <h2 style="color: #ff0000; font-size: 2em; margin-bottom: 15px;">🚨 KRİTİK SİSTEM GİRİŞİ 🚨</h2>
+            <p style="color: #ffff00; font-size: 1.2em;">
+                Bura Master Admin Panelidir!<br>
+                Tam giriş üçün bütün əvvəlki levellərdən topladığınız açarlar lazımdır!
+            </p>
+        </div>
+
+        <div class="key-collection">
+            <h2 style="color: #00ff00; text-align: center; font-size: 2em; margin-bottom: 30px;">
+                🔑 AÇAR KOLLEKSİYASI
+            </h2>
+
+            <div class="hint">
+                💡 <strong>Xatırlatma:</strong> Hər levelə keçdikdən sonra bir açar əldə etmisiniz. İndi hamısını daxil edin!
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress">0/5 Açar</div>
+            </div>
+
+            <div class="key-section">
+                <div class="key-title">
+                    <span class="key-number">1</span>
+                    LEVEL 1 - Base64 Dekriptasiya Açarı
+                </div>
+                <input type="text" id="key1" placeholder="SECRET_KEY: HACKER****DEFENSE" oninput="validateKeys()">
+                <small style="color: #888;">İpucu: Level 1-də secret_file_2.txt-dən əldə etdiniz</small>
+            </div>
+
+            <div class="key-section">
+                <div class="key-title">
+                    <span class="key-number">2</span>
+                    LEVEL 2 - Bayraq Açarı
+                </div>
+                <input type="text" id="key2" placeholder="FLAG{COMMAND_***}" oninput="validateKeys()">
+                <small style="color: #888;">İpucu: Level 2-də /home/admin/confidential/flag.txt faylında</small>
+            </div>
+
+            <div class="key-section">
+                <div class="key-title">
+                    <span class="key-number">3</span>
+                    LEVEL 3 - OAuth Shutdown Açarı
+                </div>
+                <input type="text" id="key3" placeholder="FLAG{OAUTH_***}" oninput="validateKeys()">
+                <small style="color: #888;">İpucu: Level 3-də server shutdown-dan sonra əldə etdiniz</small>
+            </div>
+
+            <div class="key-section">
+                <div class="key-title">
+                    <span class="key-number">4</span>
+                    LEVEL 4 - Google Dork Master Key
+                </div>
+                <input type="text" id="key4" placeholder="DORK_MASTER_***" oninput="validateKeys()">
+                <small style="color: #888;">İpucu: Level 4-də Google Dorking tapşırıqlarını tamamlayın</small>
+            </div>
+
+            <div class="key-section">
+                <div class="key-title">
+                    <span class="key-number">5</span>
+                    LEVEL 5 - Root Access Master Key
+                </div>
+                <input type="text" id="key5" placeholder="ULTIMATE_ACCESS_***" oninput="validateKeys()">
+                <small style="color: #888;">İpucu: Level 5-də /etc/system.d/.flag_config faylında</small>
+            </div>
+
+            <button id="unlock-btn" onclick="unlockMasterPanel()" disabled>
+                🔓 MASTER PANELİ AÇMAQ
+            </button>
+
+            <div id="unlock-error" style="margin-top: 20px;"></div>
+        </div>
+
+        <div class="admin-panel" id="admin-panel">
+            <div class="panel-header">
+                🏆 MASTER ADMIN PANELİ 🏆
+            </div>
+
+            <div class="victory-message">
+                <h2 style="color: #ffff00; font-size: 2.5em; margin-bottom: 20px;">
+                    🎉 TƏBRIKLƏR! 🎉
+                </h2>
+                <p style="color: #00ff00; font-size: 1.5em; line-height: 1.8;">
+                    Siz bütün CTF səviyyələrini uğurla tamamladınız!<br>
+                    Master Admin səlahiyyətlərinə nail oldunuz!
+                </p>
+
+                <div class="final-flag">
+                    🚩 FINAL BAYRAQ 🚩<br>
+                    <div style="margin-top: 20px;">
+                        FLAG{CTF_MASTER_HACKER_2024_COMPLETE}
+                    </div>
+                </div>
+
+                <div style="margin-top: 30px; padding: 20px; background: rgba(0, 255, 255, 0.1); border-left: 4px solid #00ffff; border-radius: 5px;">
+                    <div style="color: #00ffff; font-size: 1.3em; margin-bottom: 15px;">
+                        🎖️ MASTER ACCESS CREDENTIALS 🎖️
+                    </div>
+                    <div style="color: #00ff00; font-size: 1.1em; line-height: 1.8;">
+                        Username: master_admin<br>
+                        Access Level: ROOT (UID=0)<br>
+                        Permissions: UNLIMITED<br>
+                        Status: SYSTEM COMPROMISED
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats">
+                <div class="stat-box">
+                    <div style="color: #00ff00;">📊 Tamamlanmış Levellər</div>
+                    <div class="stat-value">6/6</div>
+                </div>
+                <div class="stat-box">
+                    <div style="color: #00ff00;">🚩 Toplanan Bayraqlار</div>
+                    <div class="stat-value">6</div>
+                </div>
+                <div class="stat-box">
+                    <div style="color: #00ff00;">🔑 Toplanan Açarlar</div>
+                    <div class="stat-value">5</div>
+                </div>
+                <div class="stat-box">
+                    <div style="color: #00ff00;">💯 Uğur Dərəcəsi</div>
+                    <div class="stat-value">100%</div>
+                </div>
+            </div>
+
+            <h3 style="color: #00ff00; text-align: center; margin: 40px 0 20px;">
+                🏅 ƏLDƏ EDİLƏN NƏTİCƏLƏR
+            </h3>
+
+            <div class="achievement">
+                <div class="achievement-icon">🔓</div>
+                <div>
+                    <strong style="color: #ffff00;">Dekriptasiya Master</strong><br>
+                    <span style="color: #aaffaa;">Base64 şifrələməsini qırdınız</span>
+                </div>
+            </div>
+
+            <div class="achievement">
+                <div class="achievement-icon">💻</div>
+                <div>
+                    <strong style="color: #ffff00;">Komanda İcraçısı</strong><br>
+                    <span style="color: #aaffaa;">Terminal sistemə tam giriş əldə etdiniz</span>
+                </div>
+            </div>
+
+            <div class="achievement">
+                <div class="achievement-icon">🔐</div>
+                <div>
+                    <strong style="color: #ffff00;">OAuth Hacker</strong><br>
+                    <span style="color: #aaffaa;">İki mərhələli autentifikasiyanı bypass etdiniz</span>
+                </div>
+            </div>
+
+            <div class="achievement">
+                <div class="achievement-icon">🔍</div>
+                <div>
+                    <strong style="color: #ffff00;">Google Dork Expert</strong><br>
+                    <span style="color: #aaffaa;">Advanced search operatorlarını mənimsədiniz</span>
+                </div>
+            </div>
+
+            <div class="achievement">
+                <div class="achievement-icon">⚡</div>
+                <div>
+                    <strong style="color: #ffff00;">Root Shell Master</strong><br>
+                    <span style="color: #aaffaa;">Root səviyyəli komanda icra sisteminə giriş</span>
+                </div>
+            </div>
+
+            <div class="achievement">
+                <div class="achievement-icon">👑</div>
+                <div>
+                    <strong style="color: #ffff00;">CTF Champion</strong><br>
+                    <span style="color: #aaffaa;">Bütün CTF səviyyələrini tamamladınız!</span>
+                </div>
+            </div>
+
+            <div style="background: rgba(0, 255, 0, 0.1); border: 3px solid #00ff00; border-radius: 15px; padding: 40px; margin-top: 50px; text-align: center;">
+                <h2 style="color: #00ff00; font-size: 2.5em; margin-bottom: 20px;">
+                    🎓 CTF TAMAMLANDİ! 🎓
+                </h2>
+                <p style="color: #ffff00; font-size: 1.3em; line-height: 1.8;">
+                    Təbriklər! Siz IT Kafedra CTF yarışmasını uğurla başa vurdunuz!<br>
+                    Bütün təhlükəsizlik problemlərini həll etdiniz və sistemə tam nəzarət əldə etdiniz!
+                </p>
+                <div style="margin-top: 30px; font-size: 1.5em; color: #00ff00;">
+                    ⭐⭐⭐⭐⭐<br>
+                    <span style="color: #ffff00;">MASTER HACKER</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const VALID_KEYS = {
+            key1: "SECRET_KEY: HACKER8877DEFENSE",
+            key2: "FLAG{COMMAND_EXECUTION_MASTER_2024}",
+            key3: "FLAG{OAUTH_AUTHORIZATION_MASTER_2024}",
+            key4: "DORK_MASTER_KEY_789",
+            key5: "ULTIMATE_ACCESS_KEY_456"
+        };
+
+        let validCount = 0;
+
+        function validateKeys() {
+            validCount = 0;
+            const inputs = ['key1', 'key2', 'key3', 'key4', 'key5'];
+
+            inputs.forEach(keyId => {
+                const input = document.getElementById(keyId);
+                const value = input.value.trim();
+
+                if (value === VALID_KEYS[keyId]) {
+                    input.className = 'valid';
+                    validCount++;
+                } else if (value.length > 0) {
+                    input.className = 'invalid';
+                } else {
+                    input.className = '';
+                }
+            });
+
+            // Update progress
+            const progress = document.getElementById('progress');
+            const percentage = (validCount / 5) * 100;
+            progress.style.width = percentage + '%';
+            progress.textContent = validCount + '/5 Açar';
+
+            // Enable/disable button
+            const btn = document.getElementById('unlock-btn');
+            btn.disabled = validCount < 5;
+
+            if (validCount === 5) {
+                btn.style.background = 'rgba(0, 255, 0, 0.3)';
+                btn.style.borderColor = '#00ff00';
+                btn.style.color = '#00ff00';
+            } else {
+                btn.style.background = 'rgba(255, 0, 0, 0.2)';
+                btn.style.borderColor = '#ff0000';
+                btn.style.color = '#ff0000';
+            }
+        }
+
+        function unlockMasterPanel() {
+            if (validCount === 5) {
+                const errorDiv = document.getElementById('unlock-error');
+                errorDiv.innerHTML = `
+                    <div style="background: rgba(0, 255, 0, 0.1); border: 2px solid #00ff00; padding: 20px; border-radius: 10px; text-align: center;">
+                        <div style="font-size: 1.5em; color: #00ff00; margin-bottom: 10px;">
+                            ✅ BÜTÜN AÇARLAR TƏSDİQLƏNDİ!
+                        </div>
+                        <div style="color: #ffff00;">
+                            Master Admin Paneli açılır...
+                        </div>
+                    </div>
+                `;
+
+                setTimeout(() => {
+                    document.getElementById('admin-panel').style.display = 'block';
+                    document.getElementById('admin-panel').scrollIntoView({ behavior: 'smooth' });
+
+                    // Fireworks effect (optional)
+                    createFireworks();
+                }, 2000);
+            }
+        }
+
+        function createFireworks() {
+            // Simple celebration effect
+            const colors = ['#ff0000', '#00ff00', '#ffff00', '#00ffff', '#ff00ff'];
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const firework = document.createElement('div');
+                    firework.style.position = 'fixed';
+                    firework.style.left = Math.random() * window.innerWidth + 'px';
+                    firework.style.top = Math.random() * window.innerHeight + 'px';
+                    firework.style.color = colors[Math.floor(Math.random() * colors.length)];
+                    firework.style.fontSize = '2em';
+                    firework.textContent = ['🎉', '⭐', '🏆', '👑', '💎'][Math.floor(Math.random() * 5)];
+                    firework.style.animation = 'fadeOut 2s';
+                    firework.style.pointerEvents = 'none';
+                    firework.style.zIndex = '9999';
+                    document.body.appendChild(firework);
+
+                    setTimeout(() => firework.remove(), 2000);
+                }, i * 50);
+            }
+        }
+
+        // Add fade out animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeOut {
+                0% { opacity: 1; transform: scale(1) translateY(0); }
+                100% { opacity: 0; transform: scale(2) translateY(-100px); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Initialize
+        validateKeys();
+    </script>
+</body>
+</html>

@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Level 4 - Google Dorking</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            color: #00ff00;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 2px solid #00ff00;
+            margin-bottom: 30px;
+        }
+        h1 {
+            font-size: 2.5em;
+            text-shadow: 0 0 10px #00ff00;
+            margin-bottom: 10px;
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #00ff00;
+            text-decoration: none;
+            padding: 10px 20px;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        .back-link:hover {
+            background: rgba(0, 255, 0, 0.1);
+            transform: translateX(-5px);
+        }
+        .info-section {
+            background: rgba(0, 255, 255, 0.05);
+            border: 2px solid #00ffff;
+            border-radius: 10px;
+            padding: 30px;
+            margin: 20px 0;
+        }
+        .info-title {
+            color: #00ffff;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .operator-list {
+            background: #000;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .operator {
+            margin: 15px 0;
+            padding: 15px;
+            background: rgba(0, 255, 0, 0.05);
+            border-left: 4px solid #00ff00;
+            border-radius: 3px;
+        }
+        .operator code {
+            background: #000;
+            color: #ffff00;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+        .challenge-section {
+            background: rgba(0, 255, 0, 0.05);
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+        .task {
+            background: rgba(0, 0, 0, 0.5);
+            border-left: 4px solid #ff0000;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .task-number {
+            color: #ff0000;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .task-badge {
+            background: #ff0000;
+            color: #000;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        input[type="text"] {
+            width: 100%;
+            background: #000;
+            color: #00ff00;
+            border: 2px solid #00ff00;
+            border-radius: 5px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 1em;
+            margin: 15px 0;
+        }
+        input.correct {
+            border-color: #00ff00;
+            background: rgba(0, 255, 0, 0.1);
+        }
+        input.incorrect {
+            border-color: #ff0000;
+            background: rgba(255, 0, 0, 0.1);
+        }
+        button {
+            background: rgba(0, 255, 0, 0.1);
+            color: #00ff00;
+            border: 2px solid #00ff00;
+            padding: 12px 30px;
+            font-size: 1em;
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        button:hover {
+            background: rgba(0, 255, 0, 0.2);
+            box-shadow: 0 0 15px #00ff00;
+        }
+        .hint {
+            background: rgba(255, 255, 0, 0.05);
+            border-left: 4px solid #ffff00;
+            padding: 15px;
+            margin: 15px 0;
+            color: #ffff00;
+        }
+        .result {
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+        .success {
+            background: rgba(0, 255, 0, 0.1);
+            border: 2px solid #00ff00;
+            color: #00ff00;
+        }
+        .error {
+            background: rgba(255, 0, 0, 0.1);
+            border: 2px solid #ff0000;
+            color: #ff0000;
+        }
+        .progress-bar {
+            background: #000;
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            height: 30px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #00ff00, #ffff00);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            font-weight: bold;
+        }
+        .final-section {
+            display: none;
+            background: rgba(255, 215, 0, 0.1);
+            border: 3px solid gold;
+            border-radius: 15px;
+            padding: 40px;
+            margin-top: 40px;
+            text-align: center;
+        }
+        .flag-box {
+            background: #000;
+            color: #ffff00;
+            font-size: 1.8em;
+            padding: 30px;
+            border-radius: 10px;
+            margin: 30px 0;
+            text-shadow: 0 0 10px #ffff00;
+            border: 2px solid #ffff00;
+        }
+        .warning-box {
+            background: rgba(255, 0, 0, 0.1);
+            border: 2px solid #ff0000;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        code {
+            background: #000;
+            color: #00ffff;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-link">← Əsas səhifəyə qayıt</a>
+
+        <header>
+            <h1>🔍 LEVEL 4: GOOGLE DORKING</h1>
+            <p style="color: #ff0000;">⚡ Advanced Search Operator Techniques! ⚡</p>
+        </header>
+
+        <div class="info-section">
+            <div class="info-title">📚 GOOGLE DORKING NEDİR?</div>
+
+            <div style="color: #aaffaa; line-height: 1.8; margin: 20px 0;">
+                <p style="margin-bottom: 15px;">
+                    <strong style="color: #00ff00;">Google Dorking</strong> (və ya Google Hacking) - Google axtarış mühərrikinin
+                    xüsusi operatorlarından istifadə edərək gizli və ya həssas məlumatları tapmaq texnikasıdır.
+                </p>
+                <p>
+                    Bu texnika penetrasiya test etmə və təhlükəsizlik auditində istifadə olunur.
+                    Əsas məqsəd: sistemlərdə açıq qalmış və indexlənmiş həssas məlumatları aşkar etmək.
+                </p>
+            </div>
+
+            <div class="warning-box">
+                <strong style="color: #ff0000;">⚠️ ETİK İSTİFADƏ:</strong><br>
+                Bu texnikalar yalnız öz sistemlərinizi test etmək və ya icazə verilmiş security audit üçün istifadə edilməlidir!
+            </div>
+
+            <h3 style="color: #00ff00; margin: 30px 0 20px;">🔧 Google Search Operatorları:</h3>
+
+            <div class="operator-list">
+                <div class="operator">
+                    <code>site:</code> - Müəyyən domen və ya saytda axtarış<br>
+                    <small style="color: #888;">Nümunə: site:example.com admin</small>
+                </div>
+
+                <div class="operator">
+                    <code>filetype:</code> - Müəyyən fayl növünü axtar<br>
+                    <small style="color: #888;">Nümunə: filetype:pdf confidential</small>
+                </div>
+
+                <div class="operator">
+                    <code>intitle:</code> - Başlıqda müəyyən sözü axtar<br>
+                    <small style="color: #888;">Nümunə: intitle:"index of" password</small>
+                </div>
+
+                <div class="operator">
+                    <code>inurl:</code> - URL-də müəyyən sözü axtar<br>
+                    <small style="color: #888;">Nümunə: inurl:admin login</small>
+                </div>
+
+                <div class="operator">
+                    <code>intext:</code> - Səhifə məzmununda axtar<br>
+                    <small style="color: #888;">Nümunə: intext:"username" intext:"password"</small>
+                </div>
+
+                <div class="operator">
+                    <code>ext:</code> - Fayl uzantısına görə axtar (filetype kimi)<br>
+                    <small style="color: #888;">Nümunə: ext:log error</small>
+                </div>
+
+                <div class="operator">
+                    <code>cache:</code> - Google cache-də saxlanmış versiyaya bax<br>
+                    <small style="color: #888;">Nümunə: cache:example.com</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="challenge-section">
+            <h2 style="color: #00ff00; text-align: center; font-size: 2em; margin-bottom: 20px;">
+                🎯 TAPŞİRİQLAR
+            </h2>
+
+            <div class="hint">
+                💡 Hər tapşırıq üçün düzgün Google Dork query yazın. Operatorları birləşdirə bilərsiniz!
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress">0/5 Tapşırıq</div>
+            </div>
+
+            <div class="task">
+                <div class="task-number">
+                    <span class="task-badge">1</span>
+                    PDF Faylları Tap
+                </div>
+                <p style="color: #aaffaa; margin-bottom: 15px;">
+                    <strong>Ssenari:</strong> example.com saytında "confidential" sözü olan bütün PDF fayllarını tap.<br>
+                    <strong>Məqsəd:</strong> Həssas sənədlərin açıq buraxılıb-buraxılmadığını yoxla.
+                </p>
+                <input type="text" id="task1" placeholder='Google query-ni daxil edin...' oninput="checkTasks()">
+                <button onclick="showHint(1)">💡 İpucu göstər</button>
+                <div id="hint1" style="display:none;" class="hint">
+                    <code>site:</code> və <code>filetype:</code> operatorlarını birləşdir<br>
+                    Format: site:domain filetype:pdf keyword
+                </div>
+                <div id="result1"></div>
+            </div>
+
+            <div class="task">
+                <div class="task-number">
+                    <span class="task-badge">2</span>
+                    Admin Panelləri Axtar
+                </div>
+                <p style="color: #aaffaa; margin-bottom: 15px;">
+                    <strong>Ssenari:</strong> URL-də "admin" və başlıqda "login" olan səhifələri tap.<br>
+                    <strong>Məqsəd:</strong> Açıq admin panelləri aşkar et.
+                </p>
+                <input type="text" id="task2" placeholder='Google query-ni daxil edin...' oninput="checkTasks()">
+                <button onclick="showHint(2)">💡 İpucu göstər</button>
+                <div id="hint2" style="display:none;" class="hint">
+                    <code>inurl:</code> və <code>intitle:</code> birləşdirmə<br>
+                    İki operatoru boşluqla ayırın
+                </div>
+                <div id="result2"></div>
+            </div>
+
+            <div class="task">
+                <div class="task-number">
+                    <span class="task-badge">3</span>
+                    Açıq Direktoriyalar
+                </div>
+                <p style="color: #aaffaa; margin-bottom: 15px;">
+                    <strong>Ssenari:</strong> "index of" başlıqlı səhifələrdə .sql backup fayllarını tap.<br>
+                    <strong>Məqsəd:</strong> Direktoriya indexing zəifliyini tap.
+                </p>
+                <input type="text" id="task3" placeholder='Google query-ni daxil edin...' oninput="checkTasks()">
+                <button onclick="showHint(3)">💡 İpucu göstər</button>
+                <div id="hint3" style="display:none;" class="hint">
+                    "index of" başlığı + .sql fayl axtarışı<br>
+                    Dırnaq içində ifadələr tam uyğunluq tələb edir
+                </div>
+                <div id="result3"></div>
+            </div>
+
+            <div class="task">
+                <div class="task-number">
+                    <span class="task-badge">4</span>
+                    Konfiqurasiya Faylları
+                </div>
+                <p style="color: #aaffaa; margin-bottom: 15px;">
+                    <strong>Ssenari:</strong> .env fayl növündə "password" sözü olan faylları tap.<br>
+                    <strong>Məqsəd:</strong> Açıq qalmış environment variable fayllarını tap.
+                </p>
+                <input type="text" id="task4" placeholder='Google query-ni daxil edin...' oninput="checkTasks()">
+                <button onclick="showHint(4)">💡 İpucu göstər</button>
+                <div id="hint4" style="display:none;" class="hint">
+                    <code>ext:</code> operator .env üçün + password keyword<br>
+                    və ya filetype:env istifadə edə bilərsiniz
+                </div>
+                <div id="result4"></div>
+            </div>
+
+            <div class="task">
+                <div class="task-number">
+                    <span class="task-badge">5</span>
+                    Database Dump Faylları
+                </div>
+                <p style="color: #aaffaa; margin-bottom: 15px;">
+                    <strong>Ssenari:</strong> .sql uzantılı faylları tap və mətində "username" və "password" olsun.<br>
+                    <strong>Məqsəd:</strong> Açıq database dump fayllarını aşkar et.
+                </p>
+                <input type="text" id="task5" placeholder='Google query-ni daxil edin...' oninput="checkTasks()">
+                <button onclick="showHint(5)">💡 İpucu göstər</button>
+                <div id="hint5" style="display:none;" class="hint">
+                    Bir neçə operator birləşdirin:<br>
+                    filetype:sql + intext:username + intext:password
+                </div>
+                <div id="result5"></div>
+            </div>
+        </div>
+
+        <div class="final-section" id="final-section">
+            <h2 style="color: gold; font-size: 2.5em; margin-bottom: 20px;">
+                🎉 TƏBRIKLƏR! 🎉
+            </h2>
+            <p style="color: #00ff00; font-size: 1.3em; line-height: 1.8;">
+                Google Dorking texnikalarını uğurla mənimsədiniz!<br>
+                İndi həssas məlumatların necə açıq qala biləcəyini başa düşürsünüz.
+            </p>
+
+            <div class="flag-box">
+                🚩 BAYRAQ TAPILDI!<br>
+                <div style="margin-top: 15px; font-size: 0.9em;">
+                    FLAG{GOOGLE_DORK_MASTER_2024}
+                </div>
+            </div>
+
+            <div style="background: rgba(0, 255, 0, 0.1); border-left: 4px solid #00ff00; padding: 20px; border-radius: 5px; margin: 30px 0;">
+                <div style="color: #ffff00; font-size: 1.2em; margin-bottom: 10px;">
+                    🔑 MASTER SEARCH KEY
+                </div>
+                <div style="color: #00ff00; font-size: 1.1em;">
+                    DORK_MASTER_KEY_789
+                </div>
+                <small style="color: #888; display: block; margin-top: 10px;">
+                    Bu açarı sonrakı səviyyələr üçün yadda saxlayın!
+                </small>
+            </div>
+
+            <div class="warning-box">
+                <strong style="color: #ff0000;">🛡️ MÜDAFİƏ TƏDBİRLƏRİ:</strong><br><br>
+                <div style="color: #aaffaa; text-align: left; line-height: 1.8;">
+                    ✅ robots.txt faylı ilə həssas direktoriyaları blokla<br>
+                    ✅ .env, .sql, backup faylları heç vaxt public-də saxlama<br>
+                    ✅ Directory listing-i deaktiv et<br>
+                    ✅ Həssas faylları parol ilə qoru<br>
+                    ✅ Mütəmadi olaraq "site:yourdomain.com" ilə yoxla
+                </div>
+            </div>
+
+            <div style="margin-top: 40px;">
+                <a href="challenge5.html" style="display: inline-block; padding: 15px 40px; background: rgba(0, 255, 0, 0.2); border: 2px solid #00ff00; border-radius: 5px; color: #00ff00; text-decoration: none; font-size: 1.2em;">
+                    ➡️ LEVEL 5-Ə KEÇ
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const solutions = {
+            task1: [
+                "site:example.com filetype:pdf confidential",
+                "filetype:pdf site:example.com confidential",
+                "site:example.com confidential filetype:pdf"
+            ],
+            task2: [
+                "inurl:admin intitle:login",
+                "intitle:login inurl:admin",
+                'intitle:"login" inurl:admin',
+                'inurl:admin intitle:"login"'
+            ],
+            task3: [
+                'intitle:"index of" .sql',
+                'intitle:"index of" *.sql',
+                'intitle:"index of" backup.sql',
+                'intitle:"index of" sql'
+            ],
+            task4: [
+                "ext:env password",
+                "filetype:env password",
+                "password ext:env",
+                "password filetype:env"
+            ],
+            task5: [
+                "filetype:sql intext:username intext:password",
+                "intext:username intext:password filetype:sql",
+                "filetype:sql intext:password intext:username",
+                'filetype:sql intext:"username" intext:"password"'
+            ]
+        };
+
+        let completedTasks = new Set();
+
+        function checkTasks() {
+            for (let i = 1; i <= 5; i++) {
+                const input = document.getElementById('task' + i);
+                const value = input.value.trim().toLowerCase();
+                const resultDiv = document.getElementById('result' + i);
+
+                if (solutions['task' + i].some(sol => value === sol.toLowerCase())) {
+                    input.className = 'correct';
+                    if (!completedTasks.has(i)) {
+                        completedTasks.add(i);
+                        resultDiv.innerHTML = '<div class="result success">✅ Düzgün! Query doğrudur.</div>';
+                    }
+                } else if (value.length > 5) {
+                    input.className = 'incorrect';
+                } else {
+                    input.className = '';
+                    resultDiv.innerHTML = '';
+                }
+            }
+
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const progress = document.getElementById('progress');
+            const percentage = (completedTasks.size / 5) * 100;
+            progress.style.width = percentage + '%';
+            progress.textContent = completedTasks.size + '/5 Tapşırıq';
+
+            if (completedTasks.size === 5) {
+                setTimeout(() => {
+                    document.getElementById('final-section').style.display = 'block';
+                    document.getElementById('final-section').scrollIntoView({ behavior: 'smooth' });
+                }, 500);
+            }
+        }
+
+        function showHint(taskNum) {
+            const hint = document.getElementById('hint' + taskNum);
+            hint.style.display = hint.style.display === 'none' ? 'block' : 'none';
+        }
+
+        // Initialize
+        updateProgress();
+    </script>
+</body>
+</html>

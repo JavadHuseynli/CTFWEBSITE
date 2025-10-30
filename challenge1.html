@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Level 1 - Şifrə Dekriptasiyası</title>
+    <script src="scoring.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            color: #00ff00;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 2px solid #00ff00;
+            margin-bottom: 30px;
+        }
+        h1 {
+            font-size: 2.5em;
+            text-shadow: 0 0 10px #00ff00;
+            margin-bottom: 10px;
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #00ff00;
+            text-decoration: none;
+            padding: 10px 20px;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        .back-link:hover {
+            background: rgba(0, 255, 0, 0.1);
+            transform: translateX(-5px);
+        }
+        .file-box {
+            background: rgba(0, 255, 0, 0.05);
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+        .file-header {
+            color: #ff0000;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .file-content {
+            background: #000;
+            padding: 20px;
+            border-radius: 5px;
+            word-wrap: break-word;
+            font-size: 0.9em;
+            line-height: 1.8;
+            border-left: 4px solid #00ff00;
+        }
+        .decrypt-section {
+            margin-top: 40px;
+            background: rgba(255, 0, 0, 0.05);
+            border: 2px solid #ff0000;
+            border-radius: 10px;
+            padding: 30px;
+        }
+        .decrypt-title {
+            color: #ff0000;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        textarea {
+            width: 100%;
+            background: #000;
+            color: #00ff00;
+            border: 2px solid #00ff00;
+            border-radius: 5px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 1em;
+            min-height: 120px;
+            margin-bottom: 15px;
+        }
+        button {
+            width: 100%;
+            background: rgba(0, 255, 0, 0.1);
+            color: #00ff00;
+            border: 2px solid #00ff00;
+            padding: 15px;
+            font-size: 1.1em;
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background: rgba(0, 255, 0, 0.2);
+            box-shadow: 0 0 15px #00ff00;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 5px;
+            display: none;
+        }
+        .result.success {
+            background: rgba(0, 255, 0, 0.1);
+            border: 2px solid #00ff00;
+            display: block;
+        }
+        .result.error {
+            background: rgba(255, 0, 0, 0.1);
+            border: 2px solid #ff0000;
+            display: block;
+        }
+        .hint {
+            background: rgba(255, 255, 0, 0.05);
+            border-left: 4px solid #ffff00;
+            padding: 15px;
+            margin: 20px 0;
+            color: #ffff00;
+        }
+        .secret-key {
+            font-size: 1.5em;
+            color: #00ff00;
+            text-shadow: 0 0 10px #00ff00;
+            text-align: center;
+            margin: 20px 0;
+            padding: 20px;
+            background: #000;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-link">← Əsas səhifəyə qayıt</a>
+
+        <header>
+            <h1>🔐 LEVEL 1: ŞIFRƏ DEKRİPTASİYASI</h1>
+            <p style="color: #ff0000;">⚡ İki şifrələnmiş fayl tapıldı! ⚡</p>
+        </header>
+
+        <div class="file-box">
+            <div class="file-header">
+                📁 secret_file_1.txt
+            </div>
+            <div class="file-content">
+                SVQga2FmZWRyYXNpIGh1Y3VtIG9sYWNhcSE=
+            </div>
+        </div>
+
+        <div class="file-box">
+            <div class="file-header">
+                📁 secret_file_2.txt
+            </div>
+            <div class="file-content">
+                U0VDUkVUX0tFWTogSEFDS0VSODg3N0RFRkVOU0U=
+            </div>
+        </div>
+
+        <div class="hint">
+            💡 <strong>İpucu:</strong> Base64 şifrələməsi istifadə olunub. İkinci fayla diqqət yetir - orada növbəti level üçün lazım olan açar var!
+        </div>
+
+        <div class="decrypt-section">
+            <div class="decrypt-title">🔓 ŞİFRƏNİ QIR</div>
+
+            <label for="encrypted" style="display: block; margin-bottom: 10px;">Şifrələnmiş mətni daxil et:</label>
+            <textarea id="encrypted" placeholder="Şifrələnmiş Base64 mətni buraya yapışdır..."></textarea>
+
+            <button onclick="decrypt()">🚀 DEKRİPT ET</button>
+
+            <div id="result" class="result"></div>
+        </div>
+    </div>
+
+    <script>
+        function decrypt() {
+            const encrypted = document.getElementById('encrypted').value.trim();
+            const resultDiv = document.getElementById('result');
+
+            if (!encrypted) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = '❌ Xəta: Şifrələnmiş mətn daxil edin!';
+                return;
+            }
+
+            try {
+                const decrypted = atob(encrypted);
+                resultDiv.className = 'result success';
+
+                if (encrypted === 'U0VDUkVUX0tFWTogSEFDS0VSODg3N0RFRkVOU0U=') {
+                    // Complete challenge and award points
+                    if (window.CTF) {
+                        window.CTF.completeChallenge(1);
+                    }
+
+                    resultDiv.innerHTML = `
+                        <h3 style="color: #00ff00; margin-bottom: 15px;">✅ UĞURLU DEKRİPTASİYA!</h3>
+                        <p><strong>Deşifrələnmiş mətn:</strong></p>
+                        <div class="secret-key">${decrypted}</div>
+                        <p style="margin-top: 20px; color: #ffff00;">
+                            🎯 <strong>QAZANDIN!</strong> Bu SECRET KEY-i yadda saxla!<br>
+                            İndi Level 2-yə keç və bu açarı istifadə et!<br>
+                            <strong style="color: #00ff00;">+100 XAL!</strong>
+                        </p>
+                        <a href="challenge2.html" style="display: inline-block; margin-top: 20px; padding: 15px 30px; background: rgba(0, 255, 0, 0.2); border: 2px solid #00ff00; border-radius: 5px; text-decoration: none; color: #00ff00;">
+                            ➡️ LEVEL 2-YƏ KEÇ
+                        </a>
+                    `;
+                } else if (encrypted === 'SVQga2FmZWRyYXNpIGh1Y3VtIG9sYWNhcSE=') {
+                    resultDiv.innerHTML = `
+                        <h3 style="color: #00ff00; margin-bottom: 15px;">✅ DEKRİPTASİYA UĞURLU!</h3>
+                        <p><strong>Deşifrələnmiş mətn:</strong></p>
+                        <div style="padding: 15px; background: #000; border-radius: 5px; margin: 10px 0;">
+                            ${decrypted}
+                        </div>
+                        <p style="color: #ffff00;">💡 Bu məlumatdır, amma növbəti level üçün SECRET KEY-i tapmaq lazımdır!</p>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <h3 style="color: #00ff00; margin-bottom: 15px;">✅ DEKRİPTASİYA UĞURLU!</h3>
+                        <p><strong>Deşifrələnmiş mətn:</strong></p>
+                        <div style="padding: 15px; background: #000; border-radius: 5px; margin: 10px 0;">
+                            ${decrypted}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = '❌ Xəta: Yanlış Base64 formatı! Mətni yoxlayıb yenidən cəhd edin.';
+            }
+        }
+
+        // Enter düyməsi ilə dekript etmək
+        document.getElementById('encrypted').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                decrypt();
+            }
+        });
+    </script>
+</body>
+</html>
